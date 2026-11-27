@@ -369,12 +369,12 @@
     {
       "class": "PieMenu.smali",
       "method": "private init(Landroid/content/Context;)V",
-      "reason": "ROADMAP 1.11: creates the PieBlur view that draws a blurred accessibility screenshot behind the pie. See the PieBlur.smali new_classes entry. ROADMAP 1.17 brightness dial: also creates the PieBrightness extension with the pointer color."
+      "reason": "ROADMAP 1.11: creates the PieBlur view that draws a blurred accessibility screenshot behind the pie. See the PieBlur.smali new_classes entry. ROADMAP 1.17 brightness dial: also creates the PieBrightness extension with the pointer color. Dials (after 4.0.1): creates PieDials (brightness and volume) instead of PieBrightness."
     },
     {
       "class": "PieMenu.smali",
       "method": "public onTouchEvent(Landroid/view/MotionEvent;)Z",
-      "reason": "ROADMAP 1.11: on touch-down, after show(true), starts PieBlur.open with the pie's centre, outer radius (inner radius + rings + outline) and inner radius (left unblurred in behind-pie mode) on Android 12+; on release and cancel, after show(false), calls PieBlur.close. With the blur setting at None (the default) open returns immediately, so the pie behaves as before. ROADMAP 1.17 brightness dial: on move and up the brightness dial gets the touch before the pointer; a dial drag ends on up without firing a slice."
+      "reason": "ROADMAP 1.11: on touch-down, after show(true), starts PieBlur.open with the pie's centre, outer radius (inner radius + rings + outline) and inner radius (left unblurred in behind-pie mode) on Android 12+; on release and cancel, after show(false), calls PieBlur.close. With the blur setting at None (the default) open returns immediately, so the pie behaves as before. ROADMAP 1.17 brightness dial: on move and up the brightness dial gets the touch before the pointer; a dial drag ends on up without firing a slice. Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness."
     },
     {
       "class": "TouchService$TouchServiceThread.smali",
@@ -479,17 +479,17 @@
     {
       "class": "PieMenu.smali",
       "method": "protected onDraw(Landroid/graphics/Canvas;)V",
-      "reason": "ROADMAP 1.17 brightness dial: draws the dial in the foreground before the pointer."
+      "reason": "ROADMAP 1.17 brightness dial: draws the dial in the foreground before the pointer. Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness."
     },
     {
       "class": "PieMenu.smali",
       "method": "public onShrink()V",
-      "reason": "ROADMAP 1.17 brightness dial: resets the dial."
+      "reason": "ROADMAP 1.17 brightness dial: resets the dial. Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness."
     },
     {
       "class": "PieMenu.smali",
       "method": "public show(ZZ)V",
-      "reason": "ROADMAP 1.17 pie folders closes an open folder first; ROADMAP 1.17 brightness dial: lays the dial out (and disarms it on hide)."
+      "reason": "ROADMAP 1.17 pie folders closes an open folder first; ROADMAP 1.17 brightness dial: lays the dial out (and disarms it on hide). Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness."
     },
     {
       "class": "SettingsValuesBase.smali",
@@ -613,7 +613,7 @@
     },
     {
       "class": "SettingsValuesBase.smali",
-      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial."
+      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Dials (after 4.0.1): loadPieVolumeDial/savePieVolumeDial, loadPieDialOrder/savePieDialOrder (PieDialOrder, closest first), isPieDialOn, DIAL_* names."
     },
     {
       "class": "LMT.smali",
@@ -671,7 +671,7 @@
     },
     {
       "class": "PieMenu.smali",
-      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred."
+      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred. Dials (after 4.0.1): mBrightness became mDials (PieDials)."
     },
     {
       "class": "TouchService.smali",
@@ -1113,7 +1113,7 @@
     },
     {
       "class": "PieBrightness.smali",
-      "reason": "ROADMAP 1.17 brightness dial: PieView extension, armed by hovering its slice; past the rim the finger's angle sets Settings.System.SCREEN_BRIGHTNESS (gamma 2.2) and draws the dial. With the Brightness dial setting (PieBrightnessDial) it is also always drawn, faint, just outside the pie and grabbed by resting on it for 80% of the long press time."
+      "reason": "ROADMAP 1.17 brightness dial: PieView extension, armed by hovering its slice; past the rim the finger's angle sets Settings.System.SCREEN_BRIGHTNESS (gamma 2.2) and draws the dial. With the Brightness dial setting (PieBrightnessDial) it is also always drawn, faint, just outside the pie and grabbed by resting on it for 80% of the long press time. Dials (after 4.0.1): drawing and touch moved to PieDial; PieBrightness is now the PieDial.Source for brightness (read/write with the same gamma, toggleAdaptive and canWrite unchanged)."
     },
     {
       "class": "MaterialIcons.smali",
@@ -1144,10 +1144,6 @@
       "reason": "ROADMAP 1.17 folder icons: search TextWatcher and the dialog's listeners, merged by the fingerprinter."
     },
     {
-      "class": "PieBrightness$ANON.smali",
-      "reason": "ROADMAP 1.17 brightness dial: the grab Runnable (this::grab) of the always-there dial, posted when the finger rests on it."
-    },
-    {
       "class": "PieContainer$ANON.smali",
       "reason": "ROADMAP 3.8 lock screen: the screen off/on and user-present receiver that calls applyLock."
     },
@@ -1158,6 +1154,54 @@
     {
       "class": "InfoFragment$Tile.smali",
       "reason": "ROADMAP 1.18 Info tab redesign: one permission tile's name, state and fix."
+    },
+    {
+      "class": "DialsActivity.smali",
+      "reason": "Dials (after 4.0.1): the Settings -> Pie extensions -> Dials page: a DialsPreviewView, then one RecyclerView row per dial (drag handle, knob icon, title, MaterialSwitch). Rows reorder by ItemTouchHelper drag or Move up/down accessibility actions; the order (PieDialOrder) and switches (PieBrightnessDial, PieVolumeDial) are saved at once. Turning brightness on asks for Modify system settings."
+    },
+    {
+      "class": "DialsActivity$ANON.smali",
+      "reason": "Dials (after 4.0.1): DialsActivity's ItemTouchHelper callback (move, rebind on drop) and its lambdas."
+    },
+    {
+      "class": "DialsActivity$ANON$ANON.smali",
+      "reason": "Dials (after 4.0.1): lambda nested in DialsActivity's ItemTouchHelper callback (rebind after a drop)."
+    },
+    {
+      "class": "DialsActivity$Adapter.smali",
+      "reason": "Dials (after 4.0.1): the Dials page's RecyclerView adapter."
+    },
+    {
+      "class": "DialsActivity$Adapter$ANON.smali",
+      "reason": "Dials (after 4.0.1): the adapter's lambdas: drag handle touch, row click toggles the switch, Move up/down accessibility actions."
+    },
+    {
+      "class": "DialsActivity$Holder.smali",
+      "reason": "Dials (after 4.0.1): the Dials page's row ViewHolder."
+    },
+    {
+      "class": "DialsPreviewView.smali",
+      "reason": "Dials (after 4.0.1): the Dials page's preview: a pie on the right edge at the user's radii with the dials that are on as rings in their order, drawn by PieDial at the current values."
+    },
+    {
+      "class": "PieDial.smali",
+      "reason": "Dials (after 4.0.1): the brightness dial's drawing and touch handling moved out of PieBrightness unchanged, generalized over a PieDial.Source (value read/write, label, knob glyph and color) and a ring radius, so several dials can stack."
+    },
+    {
+      "class": "PieDial$ANON.smali",
+      "reason": "Dials (after 4.0.1): the grab Runnable (this::grab) of an always-there dial, formerly PieBrightness$ANON."
+    },
+    {
+      "class": "PieDial$Source.smali",
+      "reason": "Dials (after 4.0.1): what a dial sets: PieBrightness and PieVolume."
+    },
+    {
+      "class": "PieDials.smali",
+      "reason": "Dials (after 4.0.1): the PieView PieMenu holds in place of PieBrightness: lays the enabled dials out as concentric rings in PieDialOrder (22 dp past the rim, 36 dp apart, grab band 18 dp), routes touches to the grabbed dial, draws a grabbed dial alone, and arms the brightness dial for its slice."
+    },
+    {
+      "class": "PieVolume.smali",
+      "reason": "Dials (after 4.0.1): the volume dial's source: STREAM_MUSIC via AudioManager.setStreamVolume in the stream's steps, knob volume_off/down/up from Material Icons in blue. Needs no permission."
     }
   ],
   "removed_classes": [

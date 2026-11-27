@@ -62,7 +62,7 @@ class PieMenu extends FrameLayout {
     private int mOutlineGradient;
     private Paint mOutlinePaint;
     private PieView mPiePointer;
-    private PieBrightness mBrightness;
+    private PieDials mDials;
 
     /** Pie folders (ROADMAP 1.17): the open folder's slice, its items and the rings before. */
     private PieItem mFolderParent;
@@ -375,7 +375,7 @@ class PieMenu extends FrameLayout {
             }
         }
         this.mPiePointer = new PiePointer(this, context, this.mPointerColor);
-        this.mBrightness = new PieBrightness(this, context, this.mPointerColor);
+        this.mDials = new PieDials(this, context);
         if (this.mSettings.loadPieShowStatusInfos() > 0) {
             this.mStatusInfo =
                     new PieStatusInfo(
@@ -548,7 +548,7 @@ class PieMenu extends FrameLayout {
 
     /** The Brightness slice is hovered (ROADMAP 1.17). */
     void armBrightness(PieItem slice) {
-        this.mBrightness.arm(slice);
+        this.mDials.armBrightness(slice);
     }
 
     public void clearItems() {
@@ -585,7 +585,7 @@ class PieMenu extends FrameLayout {
 
     public void show(boolean show, boolean animate) {
         closeFolder();
-        this.mBrightness.layout(
+        this.mDials.layout(
                 show,
                 this.mCenter,
                 this.mRadius,
@@ -881,7 +881,7 @@ class PieMenu extends FrameLayout {
                     drawItem(canvas, pieItem);
                 }
             }
-            this.mBrightness.drawForeground(canvas);
+            this.mDials.drawForeground(canvas);
             PieView pieView4 = this.mPiePointer;
             if ((pieView4 != null ? pieView4.drawForeground(canvas) : false)
                     || (pieView = this.mStatusInfo) == null) {
@@ -993,9 +993,9 @@ class PieMenu extends FrameLayout {
             if (this.mOpen) {
                 PointF polar = getPolar(rawX, rawY);
                 PieView pieView3 = this.mPiePointer;
-                // A brightness drag ends here: the value is already set, fire no slice.
+                // A dial drag ends here: the value is already set, fire no slice.
                 boolean dialing =
-                        this.mBrightness.onTouchEvent(
+                        this.mDials.onTouchEvent(
                                 actionMasked,
                                 rawX,
                                 rawY,
@@ -1037,7 +1037,7 @@ class PieMenu extends FrameLayout {
             PointF polar2 = getPolar(rawX, rawY);
             PieView pieView4 = this.mPiePointer;
             boolean zOnTouchEvent2 =
-                    this.mBrightness.onTouchEvent(
+                    this.mDials.onTouchEvent(
                                     actionMasked,
                                     rawX,
                                     rawY,
@@ -1080,7 +1080,7 @@ class PieMenu extends FrameLayout {
     }
 
     public void onShrink() {
-        this.mBrightness.onShrink();
+        this.mDials.onShrink();
         PieView pieView = this.mPiePointer;
         if (pieView != null) {
             pieView.onShrink();

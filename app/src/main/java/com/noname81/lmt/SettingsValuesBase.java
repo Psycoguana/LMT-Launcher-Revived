@@ -840,6 +840,50 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
         saveInt("PieBrightnessDial", value, null);
     }
 
+    /** The volume dial always around the pie, like the brightness dial: 0 off. */
+    int loadPieVolumeDial() {
+        return loadInt("PieVolumeDial", 0);
+    }
+
+    void savePieVolumeDial(int value) {
+        saveInt("PieVolumeDial", value, null);
+    }
+
+    static final String DIAL_BRIGHTNESS = "brightness";
+    static final String DIAL_VOLUME = "volume";
+    static final String[] DIALS = {DIAL_BRIGHTNESS, DIAL_VOLUME};
+
+    /**
+     * The dials' order, closest to the pie first (Settings → Dials): every dial once, whatever the
+     * stored string holds. Unknown names are dropped and missing dials added at the end.
+     */
+    java.util.List<String> loadPieDialOrder() {
+        java.util.List<String> order = new java.util.ArrayList<>();
+        for (String name : loadString("PieDialOrder", "").split(",")) {
+            name = name.trim();
+            if (java.util.Arrays.asList(DIALS).contains(name) && !order.contains(name)) {
+                order.add(name);
+            }
+        }
+        for (String name : DIALS) {
+            if (!order.contains(name)) {
+                order.add(name);
+            }
+        }
+        return order;
+    }
+
+    void savePieDialOrder(java.util.List<String> order) {
+        saveString("PieDialOrder", android.text.TextUtils.join(",", order), null);
+    }
+
+    /** Whether a dial from {@link #DIALS} is on. */
+    boolean isPieDialOn(String name) {
+        return DIAL_VOLUME.equals(name)
+                ? loadPieVolumeDial() != 0
+                : DIAL_BRIGHTNESS.equals(name) && loadPieBrightnessDial() != 0;
+    }
+
     /**
      * When a pie folder opens (ROADMAP 1.17): 0 when its slice is hovered, 1 after a long press.
      */

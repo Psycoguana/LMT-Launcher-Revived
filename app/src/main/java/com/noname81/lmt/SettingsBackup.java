@@ -89,6 +89,7 @@ class SettingsBackup {
         {"PieBlurLive", "1"},
         {"PieFolderOpen", "0"},
         {"PieBrightnessDial", "0"},
+        {"PieVolumeDial", "0"},
     };
 
     private static final String[][] STRING_DEFAULTS = {
@@ -98,6 +99,7 @@ class SettingsBackup {
         {"PieStatusInfoColorString", "0"},
         {"PiePointerColorString", "0"},
         {"ResourceSearchPath", ""},
+        {"PieDialOrder", ""},
     };
 
     private SettingsBackup() {}

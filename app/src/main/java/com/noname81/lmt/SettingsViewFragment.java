@@ -56,6 +56,7 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     private TouchServiceNative mTouchServiceNative;
     private SwitchPreferenceCompat mActivateLmtPreference;
     private Preference mFeaturesPreference;
+    private Preference mDialsPreference;
     private Preference mImageFolderPreference;
     private Preference mClearGestureBlacklist;
     private Preference mClearPieBlacklist;
@@ -109,6 +110,9 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        if (this.mDialsPreference != null) {
+            this.mDialsPreference.setSummary(dialsSummary());
+        }
         // Apps are added to the blacklists in another screen.
         if (this.mClearGestureBlacklist != null) {
             this.mClearGestureBlacklist.setSummary(
@@ -627,7 +631,8 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 this.mSettings::loadPieBlurRadius,
                 this.mSettings::savePieBlurRadius);
 
-        // Shown everywhere, but only phones with Samsung's live window blur (the Samsung flagship, not the
+        // Shown everywhere, but only phones with Samsung's live window blur (the Samsung flagship,
+        // not the
         // test phone) can turn it on; there it is on by default.
         addSwitch(
                         category,
@@ -868,20 +873,14 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                     this.mSettings.restartServiceIfRequired();
                 });
 
-        // ROADMAP 1.17: the dial without spending a slice on it, like the status infos.
-        addSwitch(
+        // ROADMAP 1.17: dials without spending a slice on them, like the status infos.
+        this.mDialsPreference =
+                addAction(
                         category,
-                        "Brightness dial",
-                        "A dial just outside the pie sets the brightness: hold on it for a moment,"
-                                + " then slide along it. Needs Modify system settings",
-                        "PieBrightnessDial",
-                        false)
-                .setOnPreferenceChangeListener(
-                        (preference, value) -> {
-                            if (Boolean.TRUE.equals(value)) {
-                                PermissionChecker.checkAndRequestWriteSettingsPermission(
-                                        requireActivity());
-                            }
+                        getString(R.string.dials_title),
+                        dialsSummary(),
+                        preference -> {
+                            startActivity(new Intent(requireActivity(), DialsActivity.class));
                             return true;
                         });
 
@@ -1209,6 +1208,22 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 apps == 0
                         ? "no apps excluded"
                         : apps == 1 ? "1 app excluded" : apps + " apps excluded");
+    }
+
+    /** The Dials row: which dials are on, closest to the pie first. */
+    private String dialsSummary() {
+        java.util.List<String> on = new java.util.ArrayList<>();
+        for (String name : this.mSettings.loadPieDialOrder()) {
+            if (this.mSettings.isPieDialOn(name)) {
+                on.add(SettingsValuesBase.DIAL_VOLUME.equals(name) ? "Volume" : "Brightness");
+            }
+        }
+        if (on.isEmpty()) {
+            return "Brightness and volume around the pie: off";
+        }
+        // "Brightness, then volume": the order, closest first.
+        String list = android.text.TextUtils.join(", then ", on);
+        return list.charAt(0) + list.substring(1).toLowerCase(java.util.Locale.US);
     }
 
     private Preference addAction(
