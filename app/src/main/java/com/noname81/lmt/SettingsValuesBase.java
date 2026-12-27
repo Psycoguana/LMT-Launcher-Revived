@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Vector;
 
 /**
@@ -190,6 +191,46 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
     /** The pie slot the picker is choosing for, or -1; folders only go on pie slots. */
     int currentPieSlot() {
         return this.mCurrentPie;
+    }
+
+    /**
+     * Moves a folder item from one position to another, shifting the ones in between. The saved
+     * fields are copied as they are, so icons aren't decoded and compressed again. No service
+     * restart: the pie reads a folder's items each time it opens.
+     */
+    void moveFolderItem(int slot, int from, int to) {
+        if (from == to) {
+            return;
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int item = 0; item < FOLDER_ITEMS; item++) {
+            order.add(item);
+        }
+        order.add(to, order.remove(from));
+
+        // Read everything before writing: without SharedPreferences, saves take effect at once.
+        Action[] actions = new Action[FOLDER_ITEMS];
+        int[] types = new int[FOLDER_ITEMS];
+        String[] strings = new String[FOLDER_ITEMS];
+        String[] icons = new String[FOLDER_ITEMS];
+        for (int item = 0; item < FOLDER_ITEMS; item++) {
+            String prefix = folderPrefix(slot, order.get(item));
+            actions[item] = getFolderAction(slot, order.get(item));
+            types[item] = loadInt(prefix + " Type", Action.None);
+            strings[item] = loadString(prefix + " String", "");
+            icons[item] = loadString(prefix + " Icon", "");
+        }
+        SharedPreferences.Editor editor = createAndReturnSharedPreferencesEditor();
+        for (int item = Math.min(from, to); item <= Math.max(from, to); item++) {
+            String prefix = folderPrefix(slot, item);
+            saveInt(prefix + " Type", types[item], editor);
+            saveString(prefix + " String", strings[item], editor);
+            saveString(prefix + " Icon", icons[item], editor);
+            this.mFolderActions.put(slot * FOLDER_ITEMS + item, actions[item]);
+        }
+        if (editor != null) {
+            editor.apply();
+        }
     }
 
     /**

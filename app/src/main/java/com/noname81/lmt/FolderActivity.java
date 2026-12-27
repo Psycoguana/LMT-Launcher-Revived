@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -12,24 +13,31 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /**
  * Edits a pie folder (ROADMAP 1.17): its name and up to {@link SettingsValuesBase#FOLDER_ITEMS}
  * actions, each chosen with the usual action picker. Empty items are left out of the pie, which
- * shows the rest in a ring around the folder slice.
+ * shows the rest in a ring around the folder slice, in the order they are dragged into here.
  */
 public class FolderActivity extends ThemedActivity {
     static final String EXTRA_SLOT = "slot";
 
+    /** Makes a changed row rebind in the view already showing it, so its icon doesn't flash. */
+    private static final Object REBIND = new Object();
+
     private int mSlot;
     private Adapter mAdapter;
+    private ItemTouchHelper mDragHelper;
     private TextInputEditText mName;
     private TextInputLayout mNameLayout;
 
@@ -89,7 +97,8 @@ public class FolderActivity extends ThemedActivity {
         TextView hint = new TextView(this);
         hint.setText(
                 "The pie shows these around the folder slice. Tap an item to choose its action;"
-                        + " pick \"Trigger no command\" to empty it.");
+                        + " pick \"Trigger no command\" to empty it. Drag an item by its"
+                        + " handle to move it.");
         hint.setTextAppearance(
                 com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
         hint.setPadding(pad, 0, pad, pad / 2);
@@ -99,6 +108,8 @@ public class FolderActivity extends ThemedActivity {
         list.setLayoutManager(new LinearLayoutManager(this));
         this.mAdapter = new Adapter();
         list.setAdapter(this.mAdapter);
+        this.mDragHelper = new ItemTouchHelper(new DragCallback());
+        this.mDragHelper.attachToRecyclerView(list);
         root.addView(
                 list, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
@@ -119,7 +130,7 @@ public class FolderActivity extends ThemedActivity {
     protected void onResume() {
         super.onResume();
         if (this.mAdapter != null) {
-            this.mAdapter.notifyDataSetChanged();
+            this.mAdapter.notifyItemRangeChanged(0, this.mAdapter.getItemCount(), REBIND);
         }
     }
 
@@ -145,6 +156,23 @@ public class FolderActivity extends ThemedActivity {
 
     void clickItemForTest(int item) {
         pick(item);
+    }
+
+    boolean moveItemForTest(int from, int to) {
+        return move(from, to);
+    }
+
+    /** Moves an item and saves the new order; false when either position isn't in the list. */
+    private boolean move(int from, int to) {
+        int count = this.mAdapter.getItemCount();
+        if (from < 0 || to < 0 || from >= count || to >= count) {
+            return false;
+        }
+        SettingsValues.getInstance(getApplicationContext()).moveFolderItem(this.mSlot, from, to);
+        this.mAdapter.notifyItemMoved(from, to);
+        // Every row in between has a new "Item n" title.
+        this.mAdapter.notifyItemRangeChanged(Math.min(from, to), Math.abs(from - to) + 1, REBIND);
+        return true;
     }
 
     private void pick(int item) {
@@ -190,9 +218,53 @@ public class FolderActivity extends ThemedActivity {
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(
-                    LayoutInflater.from(parent.getContext())
-                            .inflate(R.layout.listitem_icondescriptionicon, parent, false));
+            Holder holder =
+                    new Holder(
+                            LayoutInflater.from(parent.getContext())
+                                    .inflate(R.layout.listitem_icondescriptionicon, parent, false));
+            IconUtils.setMaxSizeForImageView(FolderActivity.this, holder.icon);
+            holder.itemView.setOnClickListener(
+                    v -> {
+                        int position = holder.getBindingAdapterPosition();
+                        if (position != RecyclerView.NO_POSITION) {
+                            pick(position);
+                        }
+                    });
+            setUpHandle(holder);
+            // Screen readers can't drag; they get the same moves as actions on the row.
+            addMoveAction(holder, "Move up", -1);
+            addMoveAction(holder, "Move down", 1);
+            return holder;
+        }
+
+        /** The handle drags at once; anywhere else on the row, a long press does. */
+        private void setUpHandle(Holder holder) {
+            ImageView handle = holder.icon2;
+            handle.setScaleType(ImageView.ScaleType.CENTER);
+            handle.setImageDrawable(
+                    MaterialIcons.uiDrawable(FolderActivity.this, "drag_handle", 24));
+            handle.setColorFilter(
+                    MaterialColors.getColor(
+                            handle, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            handle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            handle.setOnTouchListener(
+                    (v, event) -> {
+                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                            FolderActivity.this.mDragHelper.startDrag(holder);
+                        }
+                        return false;
+                    });
+        }
+
+        private void addMoveAction(Holder holder, String label, int offset) {
+            ViewCompat.addAccessibilityAction(
+                    holder.itemView,
+                    label,
+                    (view, arguments) -> {
+                        int position = holder.getBindingAdapterPosition();
+                        return position != RecyclerView.NO_POSITION
+                                && move(position, position + offset);
+                    });
         }
 
         @Override
@@ -203,18 +275,58 @@ public class FolderActivity extends ThemedActivity {
                             .getFolderAction(activity.mSlot, position);
             holder.title.setText("Item " + (position + 1));
             holder.caption.setText(describe(activity, action));
-            IconUtils.setMaxSizeForImageView(activity, holder.icon);
-            holder.icon.setImageDrawable(
-                    action.getType() > Action.None
-                            ? IconUtils.getIconForAction(activity, action, null)
-                            : null);
-            holder.icon2.setVisibility(View.GONE);
-            holder.itemView.setOnClickListener(v -> pick(position));
+            if (action.getType() > Action.None) {
+                // The action is the row key: it keeps its icon while it moves.
+                IconLoader.load(
+                        holder.icon,
+                        R.drawable.none,
+                        action,
+                        () -> IconUtils.getIconForAction(activity, action, null));
+            } else {
+                // Also drops a load still running for the action this row showed before.
+                holder.icon.setTag(R.id.icon_loader_request, null);
+                holder.icon.setImageDrawable(null);
+            }
         }
 
         @Override
         public int getItemCount() {
             return SettingsValuesBase.FOLDER_ITEMS;
+        }
+    }
+
+    /** Drags rows up and down; the row being dragged is opaque, as it passes over the others. */
+    private final class DragCallback extends ItemTouchHelper.SimpleCallback {
+        DragCallback() {
+            super(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
+        }
+
+        @Override
+        public boolean onMove(
+                @NonNull RecyclerView list,
+                @NonNull RecyclerView.ViewHolder dragged,
+                @NonNull RecyclerView.ViewHolder target) {
+            return move(dragged.getBindingAdapterPosition(), target.getBindingAdapterPosition());
+        }
+
+        @Override
+        public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {}
+
+        @Override
+        public void onSelectedChanged(RecyclerView.ViewHolder holder, int actionState) {
+            super.onSelectedChanged(holder, actionState);
+            if (holder != null && actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                holder.itemView.setBackgroundColor(
+                        MaterialColors.getColor(
+                                holder.itemView,
+                                com.google.android.material.R.attr.colorSurfaceContainerHigh));
+            }
+        }
+
+        @Override
+        public void clearView(@NonNull RecyclerView list, @NonNull RecyclerView.ViewHolder holder) {
+            super.clearView(list, holder);
+            holder.itemView.setBackground(null);
         }
     }
 

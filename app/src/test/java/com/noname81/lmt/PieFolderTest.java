@@ -205,6 +205,67 @@ public class PieFolderTest {
         settings.setCurrentAction(null, action);
     }
 
+    private String order(SettingsValues settings) {
+        StringBuilder types = new StringBuilder();
+        for (int item = 0; item < SettingsValuesBase.FOLDER_ITEMS; item++) {
+            types.append(settings.getFolderAction(4, item).getType()).append(' ');
+        }
+        return types.toString().trim();
+    }
+
+    private static String types(int... types) {
+        StringBuilder text = new StringBuilder();
+        for (int type : types) {
+            text.append(type).append(' ');
+        }
+        return text.toString().trim();
+    }
+
+    @Test
+    public void movingAnItemShiftsTheOthersAndSurvivesAReload() throws Exception {
+        putItem(0, new Action(Action.WebPage, "https://xda"));
+        putItem(1, new Action(Action.Flashlight));
+        putItem(2, new Action(Action.Home));
+        SettingsValues settings = SettingsValues.getInstance(context);
+        FolderActivity editor =
+                Robolectric.buildActivity(FolderActivity.class, FolderActivity.intent(context, 4))
+                        .setup()
+                        .get();
+        int none = Action.None;
+
+        assertTrue(editor.moveItemForTest(0, 2));
+        UiTestSupport.idle();
+        String down =
+                types(Action.Flashlight, Action.Home, Action.WebPage, none, none, none, none, none);
+        assertEquals(down, order(settings));
+
+        assertTrue(editor.moveItemForTest(2, 1));
+        assertFalse("already first", editor.moveItemForTest(0, -1));
+        assertFalse("already last", editor.moveItemForTest(7, 8));
+        String up =
+                types(Action.Flashlight, Action.WebPage, Action.Home, none, none, none, none, none);
+        assertEquals(up, order(settings));
+
+        java.lang.reflect.Field instance = SettingsValues.class.getDeclaredField("instance");
+        instance.setAccessible(true);
+        instance.set(null, null);
+        SettingsValues reloaded = SettingsValues.getInstance(context);
+        assertEquals(up, order(reloaded));
+        assertEquals("https://xda", reloaded.getFolderAction(4, 1).getString());
+        assertEquals("other folders keep theirs", none, reloaded.getFolderAction(6, 1).getType());
+    }
+
+    @Test
+    public void movingAnItemKeepsItsSavedIconAsItWas() {
+        SettingsValues settings = SettingsValues.getInstance(context);
+        settings.saveInt("PieFolder4Item0 Type", Action.Folder, null);
+        settings.saveString("PieFolder4Item0 Icon", "symbol:music_note", null);
+        settings.moveFolderItem(4, 0, 7);
+        assertEquals("symbol:music_note", settings.loadString("PieFolder4Item7 Icon", ""));
+        assertEquals("", settings.loadString("PieFolder4Item0 Icon", ""));
+        assertEquals("music_note", settings.getFolderAction(4, 7).getSymbol());
+    }
+
     @Test
     public void anImportReplacesTheSlotsInMemory() throws Exception {
         SettingsValues settings = SettingsValues.getInstance(context);

@@ -613,7 +613,7 @@
     },
     {
       "class": "SettingsValuesBase.smali",
-      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. reloadAfterImport (was reloadFolders) also reloads the gesture, pie and ISA slots, the blacklists and the touchscreen values, which kept their old contents after a backup import."
+      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Folder reordering: moveFolderItem. reloadAfterImport (was reloadFolders) also reloads the gesture, pie and ISA slots, the blacklists and the touchscreen values, which kept their old contents after a backup import."
     },
     {
       "class": "LMT.smali",
@@ -1093,7 +1093,11 @@
     },
     {
       "class": "FolderActivity.smali",
-      "reason": "ROADMAP 1.17 pie folders: the folder editor, a name field and 8 item rows that open the action picker for PieFolder<slot>Item<i>."
+      "reason": "ROADMAP 1.17 pie folders: the folder editor, a name field and 8 item rows that open the action picker for PieFolder<slot>Item<i>. Rows can be dragged into another order."
+    },
+    {
+      "class": "FolderActivity$DragCallback.smali",
+      "reason": "Folder reordering: the ItemTouchHelper callback that drags FolderActivity's rows."
     },
     {
       "class": "FolderActivity$Adapter.smali",
