@@ -613,7 +613,7 @@
     },
     {
       "class": "SettingsValuesBase.smali",
-      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial."
+      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. reloadAfterImport (was reloadFolders) also reloads the gesture, pie and ISA slots, the blacklists and the touchscreen values, which kept their old contents after a backup import."
     },
     {
       "class": "LMT.smali",

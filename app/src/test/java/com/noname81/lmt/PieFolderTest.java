@@ -198,4 +198,30 @@ public class PieFolderTest {
         settings.setCurrentAction(null, new Action(Action.Home));
         assertEquals("Folder \u201cMedia\u201d, 2 actions", FolderActivity.summary(context, 4));
     }
+
+    private void putItem(int item, Action action) {
+        SettingsValues settings = SettingsValues.getInstance(context);
+        settings.setCurrentFolderItem(4, item);
+        settings.setCurrentAction(null, action);
+    }
+
+    @Test
+    public void anImportReplacesTheSlotsInMemory() throws Exception {
+        SettingsValues settings = SettingsValues.getInstance(context);
+        settings.setCurrentPie(4);
+        settings.setCurrentAction(null, new Action(Action.Home));
+        putItem(0, new Action(Action.Flashlight));
+        JSONObject backup = SettingsBackup.exportSettingsToJson(settings);
+        backup.put("Blacklist", "com.example.one");
+        settings.setCurrentPie(4);
+        settings.setCurrentAction(null, new Action(Action.Flashlight));
+        putItem(0, new Action(Action.Home));
+
+        SettingsBackup.importSettingsFromJson(settings, backup);
+        settings.reloadAfterImport();
+        settings.reloadAfterImport();
+        assertEquals(Action.Home, settings.getPieAction(4).getType());
+        assertEquals(Action.Flashlight, settings.getFolderAction(4, 0).getType());
+        assertEquals(java.util.Collections.singletonList("com.example.one"), settings.mBlacklist);
+    }
 }

@@ -1094,7 +1094,7 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 SettingsBackup.importZip(
                         this.mSettings, IconFolder.of(requireActivity()), srcStream);
         if (restored) {
-            this.mSettings.reloadFolders();
+            this.mSettings.reloadAfterImport();
             this.mSettings.restartServiceIfRequired();
             Toast.makeText(requireActivity(), "Settings imported", Toast.LENGTH_SHORT).show();
         } else {

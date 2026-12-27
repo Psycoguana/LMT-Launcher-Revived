@@ -192,9 +192,23 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
         return this.mCurrentPie;
     }
 
-    /** Forgets loaded folder items, after a backup import rewrote them. */
-    void reloadFolders() {
+    /**
+     * Loads everything this class keeps in memory again, after a backup import rewrote the saved
+     * settings. Without it the pie kept its old slots until LMT's process restarted.
+     */
+    void reloadAfterImport() {
         this.mFolderActions.clear();
+        this.mGestureActions = new Vector<>();
+        this.mPieActions = new Vector<>();
+        this.mIsaActions = new Vector<>();
+        loadActions();
+        this.mBlacklist.clear();
+        loadBlacklist();
+        this.mBlacklistPie.clear();
+        loadBlacklistPie();
+        this.mSingleSwipesAArea = loadSingleSwipesAArea();
+        this.mTouchscreenScreenFactorX = loadTouchscreenScreenFactorX();
+        this.mTouchscreenScreenFactorY = loadTouchscreenScreenFactorY();
     }
 
     Action getCurrentAction() {
