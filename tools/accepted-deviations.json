@@ -439,7 +439,7 @@
     {
       "class": "Action.smali",
       "method": "getDrawable(Landroid/content/Context;Ljava/lang/String;IIZ)Landroid/graphics/drawable/Drawable;",
-      "reason": "ROADMAP 1.13: the user image folder is picked with the system file picker (a content:// tree LMT keeps a persistent permission for), so image I/O goes through IconFolder, which handles that and plain paths alike. Looks up the slot's image, then the action-named one, in IconFolder and decodes it from a stream (Drawable.createFromStream) instead of createFromPath; the fallbacks are unchanged."
+      "reason": "ROADMAP 1.13: the user image folder is picked with the system file picker (a content:// tree LMT keeps a persistent permission for), so image I/O goes through IconFolder, which handles that and plain paths alike. Looks up the slot's image, then the action-named one, in IconFolder and decodes it from a stream (Drawable.createFromStream) instead of createFromPath; the fallbacks are unchanged. Icon packs: app icons come from IconPack.appIcon (the app's own icon when no pack is chosen), and a folder's own image shows even with app images disabled."
     },
     {
       "class": "SettingsValuesBase.smali",
@@ -613,7 +613,7 @@
     },
     {
       "class": "SettingsValuesBase.smali",
-      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Folder reordering: moveFolderItem. reloadAfterImport (was reloadFolders) also reloads the gesture, pie and ISA slots, the blacklists and the touchscreen values, which kept their old contents after a backup import."
+      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Folder reordering: moveFolderItem. Icon packs: saveFolderIcon, loadIconPack/saveIconPack. reloadAfterImport (was reloadFolders) also reloads the gesture, pie and ISA slots, the blacklists and the touchscreen values, which kept their old contents after a backup import."
     },
     {
       "class": "LMT.smali",
@@ -1122,6 +1122,42 @@
     {
       "class": "MaterialIcons.smali",
       "reason": "ROADMAP 1.17 folder icons: loads the bundled Material Icons font (Apache 2.0) and its codepoints, draws an icon by name."
+    },
+    {
+      "class": "IconPack.smali",
+      "reason": "Icon packs: reads an installed pack's appfilter and drawable lists and gives app icons from it."
+    },
+    {
+      "class": "IconPack$TagReader.smali",
+      "reason": "Icon packs: callback for each tag of a pack file."
+    },
+    {
+      "class": "IconPack$ANON.smali",
+      "reason": "Icon packs: the tag readers."
+    },
+    {
+      "class": "IconPackDialog.smali",
+      "reason": "Icon packs: picks a folder's icon from an installed pack."
+    },
+    {
+      "class": "IconPackDialog$OnPicked.smali",
+      "reason": "Icon packs: callback with the picked icon."
+    },
+    {
+      "class": "IconPackDialog$Adapter.smali",
+      "reason": "Icon packs: the icon grid's adapter."
+    },
+    {
+      "class": "IconPackDialog$Adapter$ANON.smali",
+      "reason": "Icon packs: the grid's icon loads and clicks."
+    },
+    {
+      "class": "IconPackDialog$Cell.smali",
+      "reason": "Icon packs: grid cell holder."
+    },
+    {
+      "class": "IconPackDialog$ANON.smali",
+      "reason": "Icon packs: the search TextWatcher, loading thread and dialog listeners."
     },
     {
       "class": "IconPickerDialog.smali",

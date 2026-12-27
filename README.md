@@ -57,6 +57,8 @@ testable Java project, then fixed, modernized and extended. It runs on current A
 - 📁 **Pie folders**: a slice can hold up to 8 actions that open in a ring around it, on hover
   or after a long press. Folders have a name and any of ~2,200 Material icons, and their
   actions can be dragged into any order.
+- 🎭 **Icon packs**: app icons on the pie can come from an installed icon pack (Settings → Icon
+  pack), and a folder can use any icon of a pack.
 - ☀️ **Brightness dial**: a dial around the pie sets the screen brightness. Use it as a slice
   action, or turn on the "Brightness dial" setting to have it around every pie without
   spending a slice.

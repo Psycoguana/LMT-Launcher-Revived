@@ -110,6 +110,8 @@ public class SettingsScreenUiTest {
         {"Pie behavior / Expand trigger area", "PieExpandTriggerArea"},
         {"Pie icons / Rotate images", "PieRotateImages"},
         {"Pie icons / Set nav button style", "NavButtonStyle"},
+        // Only says so when no icon pack is installed; IconPackTest covers the choice.
+        {"Pie icons / Icon pack", ""},
         {"Pie icons / Show and scale app images", "PieShowAppImages"},
         {"Pie icons / Show and scale user images", "PieUserImageScaling"},
         // Picks the folder with the system file picker (ROADMAP 1.13).

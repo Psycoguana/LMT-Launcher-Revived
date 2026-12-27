@@ -31,7 +31,7 @@ import java.util.concurrent.Executors;
  */
 final class IconLoader {
     private static final int FADE_IN_TIME = 500;
-    private static final Executor EXECUTOR = Executors.newCachedThreadPool();
+    private static final Executor EXECUTOR = Executors.newFixedThreadPool(4);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private IconLoader() {}
@@ -53,6 +53,9 @@ final class IconLoader {
                 previous instanceof Request
                         && ((Request) previous).loaded
                         && Objects.equals(((Request) previous).rowKey, rowKey);
+        if (previous instanceof Request) {
+            ((Request) previous).stale = true;
+        }
         Request request = new Request(rowKey);
         imageView.setTag(R.id.icon_loader_request, request);
         Drawable placeholder = tintIfWhite(IconUtils.getDrawable(context, placeholderResId), tint);
@@ -62,6 +65,10 @@ final class IconLoader {
         WeakReference<ImageView> reference = new WeakReference<>(imageView);
         EXECUTOR.execute(
                 () -> {
+                    // Scrolled past before its turn: an icon pack's grid binds hundreds of rows.
+                    if (request.stale) {
+                        return;
+                    }
                     Drawable loaded;
                     try {
                         loaded = tintIfWhite(loader.call(), tint);
@@ -103,6 +110,7 @@ final class IconLoader {
     private static final class Request {
         final Object rowKey;
         boolean loaded;
+        volatile boolean stale;
 
         Request(Object rowKey) {
             this.rowKey = rowKey;

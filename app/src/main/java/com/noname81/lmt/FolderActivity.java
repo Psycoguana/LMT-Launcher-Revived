@@ -3,6 +3,9 @@ package com.noname81.lmt;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -77,7 +80,7 @@ public class FolderActivity extends ThemedActivity {
         nameLayout.setHint("Folder name");
         // The folder's icon sits left of its name; tapping it picks another (ROADMAP 1.17).
         this.mNameLayout = nameLayout;
-        showIcon(settings.getPieAction(this.mSlot).getSymbol());
+        showIcon();
         nameLayout.setStartIconContentDescription("Folder icon");
         nameLayout.setStartIconOnClickListener(v -> pickIcon());
         TextInputEditText name = new TextInputEditText(nameLayout.getContext());
@@ -134,9 +137,25 @@ public class FolderActivity extends ThemedActivity {
         }
     }
 
-    private void showIcon(String symbol) {
-        this.mNameLayout.setStartIconDrawable(
-                MaterialIcons.uiDrawable(this, symbol != null ? symbol : "folder", 24));
+    private void showIcon() {
+        Action folder = SettingsValues.getInstance(getApplicationContext()).getPieAction(mSlot);
+        Bitmap image = folder.getSymbol() == null ? IconUtils.toBitmap(folder.getIcon()) : null;
+        if (image != null) {
+            // An icon pack's icon keeps its colors.
+            int size = Math.round(24 * getResources().getDisplayMetrics().density);
+            this.mNameLayout.setStartIconTintList(null);
+            this.mNameLayout.setStartIconDrawable(
+                    new BitmapDrawable(
+                            getResources(), Bitmap.createScaledBitmap(image, size, size, true)));
+            return;
+        }
+        String symbol = folder.getSymbol() != null ? folder.getSymbol() : "folder";
+        this.mNameLayout.setStartIconTintList(
+                ColorStateList.valueOf(
+                        MaterialColors.getColor(
+                                this.mNameLayout,
+                                com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        this.mNameLayout.setStartIconDrawable(MaterialIcons.uiDrawable(this, symbol, 24));
     }
 
     private void pickIcon() {
@@ -146,8 +165,15 @@ public class FolderActivity extends ThemedActivity {
                 settings.getPieAction(this.mSlot).getSymbol(),
                 name -> {
                     settings.saveFolderSymbol(this.mSlot, name);
-                    showIcon(name);
-                });
+                    showIcon();
+                },
+                () ->
+                        IconPackDialog.show(
+                                this,
+                                icon -> {
+                                    settings.saveFolderIcon(this.mSlot, icon);
+                                    showIcon();
+                                }));
     }
 
     void pickIconForTest() {

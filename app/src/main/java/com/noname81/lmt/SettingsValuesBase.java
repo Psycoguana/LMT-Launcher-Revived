@@ -176,8 +176,30 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
     void saveFolderSymbol(int slot, String symbol) {
         Action folder = getPieAction(slot);
         folder.setSymbol(symbol);
+        folder.setIcon(null);
         saveString("PieItem" + slot + " Icon", Action.encodeIcon(folder), null);
         restartServiceIfRequired();
+    }
+
+    /**
+     * An image as a folder's icon, from an icon pack. The image itself is saved, so it outlives the
+     * pack and goes into backups.
+     */
+    void saveFolderIcon(int slot, android.graphics.drawable.Drawable icon) {
+        Action folder = getPieAction(slot);
+        folder.setSymbol(null);
+        folder.setIcon(icon);
+        saveString("PieItem" + slot + " Icon", Action.encodeIcon(folder), null);
+        restartServiceIfRequired();
+    }
+
+    /** The package of the icon pack app icons come from; empty for the apps' own icons. */
+    String loadIconPack() {
+        return loadString("IconPack", "");
+    }
+
+    void saveIconPack(String packageName) {
+        saveString("IconPack", packageName, null);
     }
 
     void setCurrentFolderItem(int slot, int item) {

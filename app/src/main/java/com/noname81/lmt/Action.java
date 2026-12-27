@@ -2,7 +2,6 @@ package com.noname81.lmt;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.util.Log;
@@ -335,25 +334,25 @@ class Action {
         }
         Drawable drawable = this.mIcon;
         if (drawable != null) {
-            return IconUtils.resizeImage(context, drawable, scaleAppImages);
+            // A folder's icon was picked for it, so it shows even with app images disabled.
+            boolean folder = this.mType == Folder && scaleAppImages == 0;
+            return IconUtils.resizeImage(context, drawable, folder ? 1 : scaleAppImages);
         }
         if (this.mType == 2 && scaleAppImages > 0) {
             try {
                 return IconUtils.resizeImage(
-                        context,
-                        context.getPackageManager().getApplicationIcon(this.mString),
-                        scaleAppImages);
+                        context, IconPack.appIcon(context, this.mString, null), scaleAppImages);
             } catch (Exception unused2) {
             }
         }
         if (this.mType == 27 && scaleAppImages > 0) {
-            PackageManager packageManager = context.getPackageManager();
             try {
                 String value = this.mString;
+                int slash = value.lastIndexOf(47);
                 return IconUtils.resizeImage(
                         context,
-                        packageManager.getApplicationIcon(
-                                value.substring(0, value.lastIndexOf(47))),
+                        IconPack.appIcon(
+                                context, value.substring(0, slash), value.substring(slash + 1)),
                         scaleAppImages);
             } catch (Exception unused3) {
             }

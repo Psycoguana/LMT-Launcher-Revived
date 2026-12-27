@@ -98,6 +98,7 @@ class SettingsBackup {
         {"PieStatusInfoColorString", "0"},
         {"PiePointerColorString", "0"},
         {"ResourceSearchPath", ""},
+        {"IconPack", ""},
     };
 
     private SettingsBackup() {}

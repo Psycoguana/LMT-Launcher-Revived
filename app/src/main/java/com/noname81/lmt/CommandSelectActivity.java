@@ -87,13 +87,14 @@ public class CommandSelectActivity extends ThemedActivity {
     private void handleRowClick(int actionType) {
         this.mPos = actionType;
         if (actionType == Action.Folder) {
-            // Keep the folder's name when a folder slot is picked again, then edit its items.
+            // Keep the name and icon when a folder slot is picked again, then edit its items.
             SettingsValues settings = SettingsValues.getInstance(getApplicationContext());
             int slot = settings.currentPieSlot();
             Action current = settings.getCurrentAction();
             boolean wasFolder = current.getType() == Action.Folder;
             Action folder = new Action(Action.Folder, wasFolder ? current.getString() : "Folder");
             folder.setSymbol(wasFolder ? current.getSymbol() : null);
+            folder.setIcon(wasFolder ? current.getIcon() : null);
             settings.setCurrentAction(this, folder);
             startActivity(FolderActivity.intent(this, slot));
             finish();
