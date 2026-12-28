@@ -68,7 +68,7 @@ adb shell monkey -p com.noname81.lmt -c android.intent.category.LAUNCHER 1
 ## Tests
 
 ```bash
-./gradlew :app:testReleaseUnitTest                                   # all (~130)
+./gradlew :app:testReleaseUnitTest                                   # all (~140)
 ./gradlew :app:testReleaseUnitTest --tests com.noname81.lmt.InfoTabTest
 ```
 
@@ -145,6 +145,7 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | Switch rows ↔ prefs | `SettingsPreferenceDataStore` |
 | Pie / Gestures / ISAs tabs (slot lists) | `PieFragment`, `GesturesFragment`, `IsasFragment` |
 | Info tab | `InfoFragment`, `InfoPieView`, `res/layout/info.xml` |
+| Dials screen (switches, ring order, preview) | `DialsActivity`, `DialsPreviewView`, `res/layout/dials.xml`, `listitem_dial.xml` |
 | Appearance (theme, colors) | `AppearanceActivity`, `AppearanceFragment`, `ThemeHelper`, `ThemedActivity` |
 | Action picker | `CommandSelectActivity` |
 | App / activity / shortcut picker, blacklists | `MultiSelectActivity` |
@@ -173,7 +174,8 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | Edge strip windows: expand on touch, shrink on lift, lock-screen handling, window type | `PieContainer` |
 | Slots → pie items, click/long-press/hover dispatch, folders | `PieControl`, `PieControlBase`, `PieItem` |
 | Pie layout, drawing, touch, folder ring | `PieMenu` |
-| Extensions drawn with the pie | `PiePointer`, `PieStatusInfo`, `PieBrightness` (`PieMenu.PieView`) |
+| Extensions drawn with the pie | `PiePointer`, `PieStatusInfo`, `PieDials` (`PieMenu.PieView`) |
+| Dials: ring layout, order and touch routing; one dial's drawing and touch; what each dial sets | `PieDials`; `PieDial`; `PieBrightness`, `PieVolume` (`PieDial.Source`) |
 | Blur | `PieBlur` (screenshot + RenderEffect), `SamsungBlur` (live) |
 | Notifications shown on the pie | `NotificationDataHelper` (fed by `AccessibilityHandler`) |
 

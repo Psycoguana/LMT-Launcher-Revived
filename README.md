@@ -56,9 +56,10 @@ testable Java project, then fixed, modernized and extended. It runs on current A
 
 - 📁 **Pie folders**: a slice can hold up to 8 actions that open in a ring around it, on hover
   or after a long press. Folders have a name and any of ~2,200 Material icons.
-- ☀️ **Brightness dial**: a dial around the pie sets the screen brightness. Use it as a slice
-  action, or turn on the "Brightness dial" setting to have it around every pie without
-  spending a slice.
+- ☀️ **Brightness and volume dials**: rings around the pie that set the screen brightness and
+  the media volume. Settings → Pie extensions → Dials turns each one on, previews them and lets
+  you drag them into the order you want, closest to the pie first. Brightness can also be a
+  slice action.
 - 🌫️ **Blur behind the pie**: behind the pie or the whole screen. On Samsung phones that
   support it, a live blur (Samsung Live Blur) instead of static.
 - ⚡ **New actions**: Flashlight, Keep screen on, Pop-up window (opens the current app in a
