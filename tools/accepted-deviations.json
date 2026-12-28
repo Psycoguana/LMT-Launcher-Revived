@@ -374,7 +374,7 @@
     {
       "class": "PieMenu.smali",
       "method": "public onTouchEvent(Landroid/view/MotionEvent;)Z",
-      "reason": "ROADMAP 1.11: on touch-down, after show(true), starts PieBlur.open with the pie's centre, outer radius (inner radius + rings + outline) and inner radius (left unblurred in behind-pie mode) on Android 12+; on release and cancel, after show(false), calls PieBlur.close. With the blur setting at None (the default) open returns immediately, so the pie behaves as before. ROADMAP 1.17 brightness dial: on move and up the brightness dial gets the touch before the pointer; a dial drag ends on up without firing a slice. Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness."
+      "reason": "ROADMAP 1.11: on touch-down, after show(true), starts PieBlur.open with the pie's centre, outer radius (inner radius + rings + outline) and inner radius (left unblurred in behind-pie mode) on Android 12+; on release and cancel, after show(false), calls PieBlur.close. With the blur setting at None (the default) open returns immediately, so the pie behaves as before. ROADMAP 1.17 brightness dial: on move and up the brightness dial gets the touch before the pointer; a dial drag ends on up without firing a slice. Dials (after 4.0.1): goes through PieDials (mDials) instead of PieBrightness. Folder fix (4.1.0): a dial taking the finger on move closes an open folder, whose ring it would cover."
     },
     {
       "class": "TouchService$TouchServiceThread.smali",
@@ -671,7 +671,7 @@
     },
     {
       "class": "PieMenu.smali",
-      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred. Dials (after 4.0.1): mBrightness became mDials (PieDials)."
+      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred. Dials (after 4.0.1): mBrightness became mDials (PieDials). Folder fix (4.1.0): openFolder takes the resting dials away and closeFolder brings them back (PieDials.setResting)."
     },
     {
       "class": "TouchService.smali",
@@ -1197,7 +1197,7 @@
     },
     {
       "class": "PieDials.smali",
-      "reason": "Dials (after 4.0.1): the PieView PieMenu holds in place of PieBrightness: lays the enabled dials out as concentric rings in PieDialOrder (22 dp past the rim, 36 dp apart, grab band 18 dp), routes touches to the grabbed dial, draws a grabbed dial alone, and arms the brightness dial for its slice."
+      "reason": "Dials (after 4.0.1): the PieView PieMenu holds in place of PieBrightness: lays the enabled dials out as concentric rings in PieDialOrder (22 dp past the rim, 36 dp apart, grab band 18 dp), routes touches to the grabbed dial, draws a grabbed dial alone, and arms the brightness dial for its slice. While a folder is open the resting dials are neither drawn nor grabbed (setResting)."
     },
     {
       "class": "PieVolume.smali",

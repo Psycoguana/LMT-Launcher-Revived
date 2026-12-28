@@ -424,6 +424,7 @@ class PieMenu extends FrameLayout {
         closeFolder();
         this.mFolderParent = parent;
         this.mFolderBaseLevels = this.mLevels;
+        this.mDials.setResting(false);
         int level = this.mLevels + 1;
         this.mLevels = level;
         float startGap = this.mSettings.loadPieStartGap() / 100.0f;
@@ -526,6 +527,7 @@ class PieMenu extends FrameLayout {
         this.mFolderItems.clear();
         this.mLevels = this.mFolderBaseLevels;
         this.mFolderParent = null;
+        this.mDials.setResting(true);
         this.mBlur.hideFolder(blurRadius(this.mLevels));
         invalidate();
     }
@@ -1036,14 +1038,15 @@ class PieMenu extends FrameLayout {
         } else if (actionMasked == MotionEvent.ACTION_MOVE && this.mOpen) {
             PointF polar2 = getPolar(rawX, rawY);
             PieView pieView4 = this.mPiePointer;
-            boolean zOnTouchEvent2 =
+            boolean dialing =
                     this.mDials.onTouchEvent(
-                                    actionMasked,
-                                    rawX,
-                                    rawY,
-                                    this.mWindow.left,
-                                    this.mWindow.top,
-                                    polar2)
+                            actionMasked, rawX, rawY, this.mWindow.left, this.mWindow.top, polar2);
+            if (dialing) {
+                // A Brightness slice's dial took over: it's drawn where the folder's ring is.
+                closeFolder();
+            }
+            boolean zOnTouchEvent2 =
+                    dialing
                             || (pieView4 != null
                                     && pieView4.onTouchEvent(
                                             actionMasked,

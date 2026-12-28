@@ -14,7 +14,8 @@ import java.util.List;
  * ones switched on are always there as concentric rings just outside the pie, closest first in the
  * order set on the Dials screen. A grabbed dial is drawn alone, so its value pill doesn't land on
  * another ring. The Brightness slice arms the brightness dial whether it's on or not; it then takes
- * its ring, or the first one.
+ * its ring, or the first one. While a pie folder is open its ring takes the dials' place, so the
+ * resting ones are gone until it closes ({@link #setResting}).
  */
 class PieDials implements PieMenu.PieView {
     /** From the pie's rim to the first ring, and between rings. */
@@ -32,6 +33,9 @@ class PieDials implements PieMenu.PieView {
 
     /** Laid out in ring order, closest first: the dials switched on, else none. */
     private final List<PieDial> mRings = new ArrayList<>();
+
+    /** False while a folder's ring is where the resting dials would be. */
+    private boolean mResting = true;
 
     PieDials(View host, Context context) {
         this.mSettings = SettingsValues.getInstance(context);
@@ -71,6 +75,7 @@ class PieDials implements PieMenu.PieView {
         int rim = radius + radiusInc * levels;
         float band = Math.min(GRAB_BAND_DP, SPACING_DP / 2f) * this.mDensity;
         this.mRings.clear();
+        this.mResting = true;
         for (String name : this.mSettings.loadPieDialOrder()) {
             PieDial dial = dial(name);
             if (visible && this.mSettings.isPieDialOn(name) && dial.getSource().available()) {
@@ -89,6 +94,14 @@ class PieDials implements PieMenu.PieView {
                     this.mRings.contains(dial),
                     onTheLeft,
                     onTheBottom);
+        }
+    }
+
+    /** Shows the resting dials, or takes them away so they are neither drawn nor grabbed. */
+    void setResting(boolean resting) {
+        this.mResting = resting;
+        for (PieDial dial : new PieDial[] {this.mBrightness, this.mVolume}) {
+            dial.setAlways(resting && this.mRings.contains(dial));
         }
     }
 
@@ -123,6 +136,9 @@ class PieDials implements PieMenu.PieView {
         PieDial active = active();
         if (active != null) {
             active.drawActive(canvas, true);
+            return false;
+        }
+        if (!this.mResting) {
             return false;
         }
         for (PieDial dial : this.mRings) {

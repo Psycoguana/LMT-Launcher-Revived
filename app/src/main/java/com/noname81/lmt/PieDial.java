@@ -209,6 +209,18 @@ class PieDial {
         this.mSliceSweep = slice.getSweep();
     }
 
+    /**
+     * Whether the dial is there to grab, until the next {@link #place}. Taking it away also drops a
+     * pending grab and disarms it.
+     */
+    void setAlways(boolean always) {
+        this.mAlways = always;
+        if (!always) {
+            cancelGrab();
+            this.mArmed = false;
+        }
+    }
+
     boolean isActive() {
         return this.mActive;
     }

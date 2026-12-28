@@ -59,7 +59,7 @@ testable Java project, then fixed, modernized and extended. It runs on current A
 - ☀️ **Brightness and volume dials**: rings around the pie that set the screen brightness and
   the media volume. Settings → Pie extensions → Dials turns each one on, previews them and lets
   you drag them into the order you want, closest to the pie first. Brightness can also be a
-  slice action.
+  slice action. The rings step aside while a pie folder is open.
 - 🌫️ **Blur behind the pie**: behind the pie or the whole screen. On Samsung phones that
   support it, a live blur (Samsung Live Blur) instead of static.
 - ⚡ **New actions**: Flashlight, Keep screen on, Pop-up window (opens the current app in a
