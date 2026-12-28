@@ -4,7 +4,7 @@ plugins { id 'com.android.application' }
 // Upstream used major * 1000 + minor * 100, and 3.11 was 4100: every code here must stay above
 // that, or Android refuses to install over 3.11 (INSTALL_FAILED_VERSION_DOWNGRADE).
 def versionMajor = 4
-def versionMinor = 1
+def versionMinor = 2
 def versionPatch = 0
 
 def keystoreProps = new Properties()

@@ -68,7 +68,7 @@ adb shell monkey -p com.noname81.lmt -c android.intent.category.LAUNCHER 1
 ## Tests
 
 ```bash
-./gradlew :app:testReleaseUnitTest                                   # all (~140)
+./gradlew :app:testReleaseUnitTest                                   # all (~160)
 ./gradlew :app:testReleaseUnitTest --tests com.noname81.lmt.InfoTabTest
 ```
 
@@ -131,6 +131,9 @@ Write the reason as what changed and why, with the GitHub issue or ROADMAP secti
   - Icons from other apps can be any `Drawable` (Shortcut Maker sends an adaptive icon): use
     `IconUtils.toBitmap`, never cast to `BitmapDrawable`. The cast crashed LMT when saving a
     shortcut, and the restarted process toasted "Failed to get root permissions!" (GitHub #1).
+  - A touch in the transparent inset around a Material dialog makes Material call
+    `performClick()` on the decor view. With an accessibility service on, that opens any exposed
+    dropdown in the dialog; `ImageScaleDialog.ignoreInsetClicks` prevents it.
 
 ## Where things are
 
@@ -143,6 +146,8 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | Main activity and its five tabs | `LMT` |
 | Settings tab: every row, and helpers (`addSwitch`, `addSliderDialog`, `addChoiceDialog`, `addColorChoice`, `withCurrent`) | `SettingsViewFragment` |
 | Switch rows ↔ prefs | `SettingsPreferenceDataStore` |
+| Row with its own switch, whose text opens options while it's on | `SplitSwitchPreference`, `res/layout/preference_widget_split_switch.xml` |
+| App/user image options (color mode, size) | `ImageScaleDialog`, `res/layout/image_scale_dialog.xml`; `addImageScale` in `SettingsViewFragment` |
 | Pie / Gestures / ISAs tabs (slot lists) | `PieFragment`, `GesturesFragment`, `IsasFragment` |
 | Info tab | `InfoFragment`, `InfoPieView`, `res/layout/info.xml` |
 | Dials screen (switches, ring order, preview) | `DialsActivity`, `DialsPreviewView`, `res/layout/dials.xml`, `listitem_dial.xml` |
@@ -151,7 +156,7 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | App / activity / shortcut picker, blacklists | `MultiSelectActivity` |
 | Pie folder editor | `FolderActivity`, `IconPickerDialog`, `MaterialIcons` |
 | Dialogs | `InputDialog` (text and single choice), `ColorDialog` (color strings), `ThemeColorDialog`, `ColorSwatchDialog` |
-| Color editor previews | `ColorPreview`, `PieTileView`, `PiePointerPreviewView`, `PieStatusInfoPreviewView` |
+| Color editor previews | `ColorPreview`, `PieTileView` (also the image options preview), `PiePointerPreviewView`, `PieStatusInfoPreviewView` |
 
 ### Settings and actions
 
@@ -159,6 +164,7 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 |---|---|
 | Every setting's load/save, slot vectors, folders, edit target | `SettingsValuesBase` |
 | Singleton, screen size, recent apps (UsageStats) | `SettingsValues` |
+| App/user image scale: one int for on/off, size and color mode (negative = px with original colors) | `ImageScale`; applied by `IconUtils.resizeImage` |
 | SharedPreferences access | `SettingsSharedPrefsWrapper` |
 | Backup and restore (zip) | `SettingsBackup` |
 | Action catalogue: ids, `names[]`, `captions[]` (with `[Root|Accessibility|None]` tags), icons | `Action` |
@@ -173,7 +179,7 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | Foreground service: starts the pie and gestures, CPU watchdog, re-adds the pie when accessibility changes | `TouchService` |
 | Edge strip windows: expand on touch, shrink on lift, lock-screen handling, window type | `PieContainer` |
 | Slots → pie items, click/long-press/hover dispatch, folders | `PieControl`, `PieControlBase`, `PieItem` |
-| Pie layout, drawing, touch, folder ring | `PieMenu` |
+| Pie layout, drawing, touch, folder ring | `PieMenu` (icon placement: `iconDistance`, `sliceShift`; used by the main rings and by `placeIcon` for folder rings) |
 | Extensions drawn with the pie | `PiePointer`, `PieStatusInfo`, `PieDials` (`PieMenu.PieView`) |
 | Dials: ring layout, order and touch routing; one dial's drawing and touch; what each dial sets | `PieDials`; `PieDial`; `PieBrightness`, `PieVolume` (`PieDial.Source`) |
 | Blur | `PieBlur` (screenshot + RenderEffect), `SamsungBlur` (live) |
@@ -207,7 +213,9 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 1. `load…`/`save…` in `SettingsValuesBase`.
 2. The row in `SettingsViewFragment` (a switch also needs `SettingsPreferenceDataStore`).
 3. The key in `SettingsBackup`.
-4. The row → key pair in `SettingsScreenUiTest`.
+4. The row → key pair in `SettingsScreenUiTest`. A row that does nothing at its default (a
+   `SplitSwitchPreference` that is off) maps to `""` and needs its own test, like
+   `ImageScaleUiTest`.
 5. Settings the pie reads at startup need `restartServiceIfRequired()` after saving.
 
 **Change the pie**

@@ -739,6 +739,13 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     private void buildPieIconsSection(PreferenceCategory category) {
         addSwitch(
                 category,
+                "Center images",
+                "Center icons in the middle of their slices, default = disabled",
+                "PieCenterImages",
+                false);
+
+        addSwitch(
+                category,
                 "Rotate images",
                 "Rotate icons based on pie angle",
                 "PieRotateImages",
@@ -756,49 +763,30 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                     this.mSettings.restartServiceIfRequired();
                 });
 
-        // 1 and 2 both scale to 35 dp; 2 and custom sizes are tinted with the pie's icon color.
-        addCodedChoice(
+        // The switch turns it off and on; the row opens the color mode and size (ImageScale).
+        addImageScale(
                 category,
                 "Show and scale app images",
                 "Show app icons on the pie slices, default = enabled, original colors",
-                new String[] {
-                    "Disabled",
-                    "Enabled, original colors",
-                    "Enabled, tinted with the icon color",
-                    "Custom size, tinted…"
-                },
-                new int[] {0, 1, 2},
-                "px",
-                3,
-                256,
-                96,
                 this.mSettings::loadPieShowScaleAppImages,
                 v -> {
                     this.mSettings.savePieShowScaleAppImages(v);
                     this.mSettings.restartServiceIfRequired();
-                });
+                },
+                this.mSettings::loadPieShowScaleAppImagesLast,
+                this.mSettings::savePieShowScaleAppImagesLast);
 
-        // 1 and 2 both scale to 35 dp; 2 and custom sizes are tinted with the pie's icon color.
-        addCodedChoice(
+        addImageScale(
                 category,
                 "Show and scale user images",
                 "Show your own images on the pie slices, default = disabled",
-                new String[] {
-                    "Disabled",
-                    "Enabled, original colors",
-                    "Enabled, tinted with the icon color",
-                    "Custom size, tinted…"
-                },
-                new int[] {0, 1, 2},
-                "px",
-                3,
-                256,
-                96,
                 this.mSettings::loadPieShowScaleUserImages,
                 v -> {
                     this.mSettings.savePieShowScaleUserImages(v);
                     this.mSettings.restartServiceIfRequired();
-                });
+                },
+                this.mSettings::loadPieShowScaleUserImagesLast,
+                this.mSettings::savePieShowScaleUserImagesLast);
 
         // Picked with the system file picker (ROADMAP 1.13): a typed path was never used, and
         // since Android 11 most paths outside the app folder can't be written anyway.
@@ -1431,6 +1419,58 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 .getDefaultDisplay()
                 .getRealMetrics(metrics);
         return (Math.max(metrics.widthPixels, metrics.heightPixels) + 9) / 10 * 10;
+    }
+
+    /**
+     * A row whose switch turns the images off (stored 0) and on again, bringing back the last value
+     * chosen, and whose text opens {@link ImageScaleDialog} while it is on.
+     */
+    private void addImageScale(
+            PreferenceCategory category,
+            String title,
+            String caption,
+            IntGetter current,
+            IntCallback save,
+            IntGetter last,
+            IntCallback saveLast) {
+        float density = getResources().getDisplayMetrics().density;
+        SplitSwitchPreference row = new SplitSwitchPreference(requireContext());
+        row.setTitle(title);
+        Runnable refresh =
+                () -> {
+                    int value = current.get();
+                    row.setSummary(withCurrent(caption, ImageScale.summary(value, density)));
+                    row.setChecked(ImageScale.isOn(value));
+                };
+        refresh.run();
+        row.setOnSwitchListener(
+                on -> {
+                    int value = current.get();
+                    if (on) {
+                        int back = last.get();
+                        save.run(ImageScale.isOn(back) ? back : ImageScale.FIRST_ON);
+                    } else {
+                        if (ImageScale.isOn(value)) {
+                            saveLast.run(value);
+                        }
+                        save.run(0);
+                    }
+                    refresh.run();
+                });
+        row.setOnPreferenceClickListener(
+                preference -> {
+                    ImageScaleDialog.show(
+                            requireActivity(),
+                            title,
+                            current.get(),
+                            v -> {
+                                save.run(v);
+                                saveLast.run(v);
+                                refresh.run();
+                            });
+                    return true;
+                });
+        category.addPreference(row);
     }
 
     /**

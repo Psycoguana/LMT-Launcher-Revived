@@ -6,16 +6,12 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
 import android.content.Context;
+import android.graphics.Matrix;
 import android.graphics.Path;
 import android.graphics.Point;
 import android.graphics.PointF;
 
 import androidx.test.core.app.ApplicationProvider;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -23,20 +19,24 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Hit-testing and polar conversion for the pie overlay.
  *
- * <p>This is the geometry a third-ring regression would surface in: {@code findItem}
- * brackets a touch by each item's stored inner/outer radius and angle sweep, and the
- * outermost ring is special-cased when "expand trigger area" is on.
+ * <p>This is the geometry a third-ring regression would surface in: {@code findItem} brackets a
+ * touch by each item's stored inner/outer radius and angle sweep, and the outermost ring is
+ * special-cased when "expand trigger area" is on.
  *
- * <p>{@code getPolar} and {@code findItem} are private instance methods on a
- * {@link android.widget.FrameLayout} subclass, so they are driven here by reflection
- * against a real {@code PieMenu}. That is deliberate: it exercises the shipped code
- * rather than a copy of the maths, and it needs no production change — which matters
- * while the equivalence oracle is still the safety net. The scenario is installed by
- * writing the private geometry fields directly, so the test does not depend on
- * whatever {@code init()} happened to read out of preferences.
+ * <p>{@code getPolar} and {@code findItem} are private instance methods on a {@link
+ * android.widget.FrameLayout} subclass, so they are driven here by reflection against a real {@code
+ * PieMenu}. That is deliberate: it exercises the shipped code rather than a copy of the maths, and
+ * it needs no production change — which matters while the equivalence oracle is still the safety
+ * net. The scenario is installed by writing the private geometry fields directly, so the test does
+ * not depend on whatever {@code init()} happened to read out of preferences.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
@@ -256,8 +256,7 @@ public class PieMenuGeometryTest {
         wayOutside.x = 0.5f;
         wayOutside.y = 5000f;
 
-        assertSame("outermost ring swallows far-away touches", outermost,
-                find(wayOutside, true));
+        assertSame("outermost ring swallows far-away touches", outermost, find(wayOutside, true));
         assertNull("but only when expandTriggerArea is on", find(wayOutside, false));
     }
 
@@ -293,5 +292,60 @@ public class PieMenuGeometryTest {
         assertEquals(1, perLevel[1]);
         assertEquals(1, perLevel[2]);
         assertEquals(1, perLevel[3]);
+    }
+
+    @Test
+    public void iconsSitTwoThirdsOutUnlessCentered() {
+        assertEquals(160, PieMenu.iconDistance(100, 190, false));
+        assertEquals(145, PieMenu.iconDistance(100, 190, true));
+    }
+
+    /** drawPath translates by (-5, -5) for a shift of 10, in a frame rotated with the slice. */
+    @Test
+    public void sliceShiftTurnsWithTheSlice() {
+        // A slice starting straight up: the frame isn't rotated.
+        assertShift(-5, -5, PieMenu.sliceShift(0, 10, false));
+        // Starting level with the center, a quarter turn towards the inside of the screen.
+        assertShift(-5, 5, PieMenu.sliceShift(TAU_QUARTER, 10, false));
+        assertShift(-7.0711f, 0, PieMenu.sliceShift(TAU_QUARTER / 2, 10, false));
+        // The bottom pie's first slices start past straight up, towards the right.
+        assertShift(5, -5, PieMenu.sliceShift(-TAU_QUARTER, 10, false));
+        assertShift(0, 0, PieMenu.sliceShift(1, 0, false));
+    }
+
+    @Test
+    public void sliceShiftIsMirroredOnTheLeft() {
+        assertShift(5, -5, PieMenu.sliceShift(0, 10, true));
+        assertShift(5, 5, PieMenu.sliceShift(TAU_QUARTER, 10, true));
+    }
+
+    private static void assertShift(float x, float y, PointF shift) {
+        assertEquals(x, shift.x, 0.001f);
+        assertEquals(y, shift.y, 0.001f);
+    }
+
+    /** The same canvas calls as onDraw and drawPath, applied to a point, give sliceShift. */
+    @Test
+    public void sliceShiftMatchesTheCanvasTransforms() {
+        for (boolean left : new boolean[] {false, true}) {
+            for (float start = -1.5f; start < 3.0f; start += 0.4f) {
+                Point center = new Point(left ? 0 : 1000, 500);
+                Matrix canvas = new Matrix();
+                if (left) {
+                    canvas.preScale(-1, 1);
+                }
+                float degrees = (float) (270 - Math.toDegrees(start)) - 270;
+                canvas.preRotate(degrees, center.x, center.y);
+                float[] plain = {700, 300};
+                canvas.mapPoints(plain);
+                canvas.preTranslate(-5, -5);
+                float[] shifted = {700, 300};
+                canvas.mapPoints(shifted);
+                assertShift(
+                        shifted[0] - plain[0],
+                        shifted[1] - plain[1],
+                        PieMenu.sliceShift(start, 10, left));
+            }
+        }
     }
 }

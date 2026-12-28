@@ -31,6 +31,8 @@ class SettingsPreferenceDataStore extends PreferenceDataStore {
                 return this.mSettings.loadPieOnLockScreen() != 0;
             case "PieRotateImages":
                 return this.mSettings.loadPieRotateImages() != 0;
+            case "PieCenterImages":
+                return this.mSettings.loadPieCenterImages() != 0;
             case "PieExpandTriggerArea":
                 return this.mSettings.loadPieExpandTriggerArea() != 0;
             case "PiePointerFromEdges":
@@ -68,6 +70,10 @@ class SettingsPreferenceDataStore extends PreferenceDataStore {
                 return;
             case "PieRotateImages":
                 this.mSettings.savePieRotateImages(v);
+                this.mSettings.restartServiceIfRequired();
+                return;
+            case "PieCenterImages":
+                this.mSettings.savePieCenterImages(v);
                 this.mSettings.restartServiceIfRequired();
                 return;
             case "PieExpandTriggerArea":

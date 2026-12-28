@@ -369,7 +369,7 @@
     {
       "class": "PieMenu.smali",
       "method": "private init(Landroid/content/Context;)V",
-      "reason": "ROADMAP 1.11: creates the PieBlur view that draws a blurred accessibility screenshot behind the pie. See the PieBlur.smali new_classes entry. ROADMAP 1.17 brightness dial: also creates the PieBrightness extension with the pointer color. Dials (after 4.0.1): creates PieDials (brightness and volume) instead of PieBrightness."
+      "reason": "ROADMAP 1.11: creates the PieBlur view that draws a blurred accessibility screenshot behind the pie. See the PieBlur.smali new_classes entry. ROADMAP 1.17 brightness dial: also creates the PieBrightness extension with the pointer color. Dials (after 4.0.1): creates PieDials (brightness and volume) instead of PieBrightness. Center images: also reads loadPieCenterImages."
     },
     {
       "class": "PieMenu.smali",
@@ -414,7 +414,7 @@
     {
       "class": "PieMenu.smali",
       "method": "private layoutPie()V",
-      "reason": "ROADMAP 1.13 cleanup: removed a bare `Double.isNaN(x);` statement. Its result was discarded and isNaN has no side effects, so it did nothing; it came from the original build's int-to-double conversions and survived decompilation as noise. Nothing else in the method changed. (unchanged by 1.17; folder rings are placed by openFolder/placeIcon.)"
+      "reason": "ROADMAP 1.13 cleanup: removed a bare `Double.isNaN(x);` statement. Its result was discarded and isNaN has no side effects, so it did nothing; it came from the original build's int-to-double conversions and survived decompilation as noise. Nothing else in the method changed. (unchanged by 1.17; folder rings are placed by openFolder/placeIcon.) Center images: the icon distance comes from iconDistance, halfway out in the slice when the new setting is on, else two thirds out as before. With the setting on, the icon also follows drawPath's shift-size offset of its slice (sliceShift)."
     },
     {
       "class": "PiePointer.smali",
@@ -439,7 +439,7 @@
     {
       "class": "Action.smali",
       "method": "getDrawable(Landroid/content/Context;Ljava/lang/String;IIZ)Landroid/graphics/drawable/Drawable;",
-      "reason": "ROADMAP 1.13: the user image folder is picked with the system file picker (a content:// tree LMT keeps a persistent permission for), so image I/O goes through IconFolder, which handles that and plain paths alike. Looks up the slot's image, then the action-named one, in IconFolder and decodes it from a stream (Drawable.createFromStream) instead of createFromPath; the fallbacks are unchanged."
+      "reason": "ROADMAP 1.13: the user image folder is picked with the system file picker (a content:// tree LMT keeps a persistent permission for), so image I/O goes through IconFolder, which handles that and plain paths alike. Looks up the slot's image, then the action-named one, in IconFolder and decodes it from a stream (Drawable.createFromStream) instead of createFromPath; the fallbacks are unchanged. Image scale values (see ImageScale): the two app-icon fallbacks now test scaleAppImages != 0 instead of > 0, so a negative value (original colors at a custom size) loads the app icon too."
     },
     {
       "class": "SettingsValuesBase.smali",
@@ -613,7 +613,7 @@
     },
     {
       "class": "SettingsValuesBase.smali",
-      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Dials (after 4.0.1): loadPieVolumeDial/savePieVolumeDial, loadPieDialOrder/savePieDialOrder (PieDialOrder, closest first), isPieDialOn, DIAL_* names."
+      "reason": "ROADMAP 1.4: loadShowSystemApps/saveShowSystemApps persist the app picker's 'show system apps' toggle. Missing from this file until ROADMAP 3.6 made one-sided methods actually fail the oracle - before that they only printed a warning. ROADMAP 1.10 adds load/save ThemeMode, ThemeFollowSystemColor, ThemeColor and ThemeCustomColor for the Appearance page. ROADMAP 1.17 pie folders: FOLDER_ITEMS, mCurrentFolderSlot/mCurrentFolderItem/mFolderActions, getFolderAction, folderPrefix, saveFolderName, setCurrentFolderItem, currentPieSlot, reloadFolders, loadPieFolderOpen/savePieFolderOpen. ROADMAP 1.17 folder icons: saveFolderSymbol. loadPieBrightnessDial/savePieBrightnessDial. Dials (after 4.0.1): loadPieVolumeDial/savePieVolumeDial, loadPieDialOrder/savePieDialOrder (PieDialOrder, closest first), isPieDialOn, DIAL_* names. Image scale: load/savePieShowScaleAppImagesLast and load/savePieShowScaleUserImagesLast (PieShowAppImagesLast, PieUserImageScalingLast) remember the last non-zero scale so switching the setting off and on brings it back. Center images: loadPieCenterImages/savePieCenterImages (PieCenterImages)."
     },
     {
       "class": "LMT.smali",
@@ -671,7 +671,7 @@
     },
     {
       "class": "PieMenu.smali",
-      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred. Dials (after 4.0.1): mBrightness became mDials (PieDials). Folder fix (4.1.0): openFolder takes the resting dials away and closeFolder brings them back (PieDials.setResting)."
+      "reason": "ROADMAP 1.11: adds the mBlur field holding the pie's PieBlur view. ROADMAP 1.17 pie folders and ROADMAP 1.17 brightness dial: mBrightness, mFolderParent/mFolderItems/mFolderBaseLevels, getLevels, getOpenFolder, openFolder, closeFolder, placeIcon, armBrightness, plus the fade lambda. Folder blur: blurRadius(levels), sectorPath and pointAt give PieBlur.showFolder the folder slices' outlines so only they are blurred. Dials (after 4.0.1): mBrightness became mDials (PieDials). Folder fix (4.1.0): openFolder takes the resting dials away and closeFolder brings them back (PieDials.setResting). Center images: mCenterImages, iconDistance and sliceShift."
     },
     {
       "class": "TouchService.smali",
@@ -1202,6 +1202,34 @@
     {
       "class": "PieVolume.smali",
       "reason": "Dials (after 4.0.1): the volume dial's source: STREAM_MUSIC via AudioManager.setStreamVolume in the stream's steps, knob volume_off/down/up from Material Icons in blue. Needs no permission."
+    },
+    {
+      "class": "ImageScale.smali",
+      "reason": "How the 'Show and scale app/user images' settings are stored: 0 off, 1 and 2 are 35 dp (original colors / tinted), 3 and up px tinted, negative px with the original colors. New feature (custom image size without the icon color); upstream could only combine a custom size with the tint. Has no upstream counterpart."
+    },
+    {
+      "class": "ImageScaleDialog.smali",
+      "reason": "The options dialog of the image scale settings: a PieTileView preview, a color mode dropdown and the size slider. Has no upstream counterpart."
+    },
+    {
+      "class": "SplitSwitchPreference.smali",
+      "reason": "A settings row with its own switch next to the text; the text opens the options only while the switch is on. Used by the image scale rows. Has no upstream counterpart."
+    },
+    {
+      "class": "ImageScaleDialog$Callback.smali",
+      "reason": "Result callback of ImageScaleDialog."
+    },
+    {
+      "class": "ImageScaleDialog$ANON.smali",
+      "reason": "Lambdas and anonymous classes of ImageScaleDialog."
+    },
+    {
+      "class": "SplitSwitchPreference$OnSwitchListener.smali",
+      "reason": "Switch callback of SplitSwitchPreference."
+    },
+    {
+      "class": "SplitSwitchPreference$ANON.smali",
+      "reason": "Lambdas and anonymous classes of SplitSwitchPreference."
     }
   ],
   "removed_classes": [

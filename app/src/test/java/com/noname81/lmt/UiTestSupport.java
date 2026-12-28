@@ -87,6 +87,11 @@ final class UiTestSupport {
                 dialog.getWindow().getDecorView(), com.google.android.material.slider.Slider.class);
     }
 
+    /** A view of a shown dialog by id. */
+    static <T extends View> T viewIn(Dialog dialog, int id) {
+        return dialog.findViewById(id);
+    }
+
     private static <T extends View> T firstOf(View view, Class<T> type) {
         if (type.isInstance(view)) {
             return type.cast(view);

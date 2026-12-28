@@ -60,6 +60,11 @@ testable Java project, then fixed, modernized and extended. It runs on current A
   the media volume. Settings → Pie extensions → Dials turns each one on, previews them and lets
   you drag them into the order you want, closest to the pie first. Brightness can also be a
   slice action. The rings step aside while a pie folder is open.
+- 🖼️ **App and user image options**: each has a switch, and a dialog with a preview, the color
+  mode (original colors, or tinted with the pie's icon color) and the size in pixels. A custom
+  size no longer forces the tint.
+- 🎯 **Center images**: a switch that puts icons in the middle of their slices, folder rings
+  included, instead of two thirds of the way out.
 - 🌫️ **Blur behind the pie**: behind the pie or the whole screen. On Samsung phones that
   support it, a live blur (Samsung Live Blur) instead of static.
 - ⚡ **New actions**: Flashlight, Keep screen on, Pop-up window (opens the current app in a

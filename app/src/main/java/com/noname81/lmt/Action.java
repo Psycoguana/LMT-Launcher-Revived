@@ -337,7 +337,7 @@ class Action {
         if (drawable != null) {
             return IconUtils.resizeImage(context, drawable, scaleAppImages);
         }
-        if (this.mType == 2 && scaleAppImages > 0) {
+        if (this.mType == 2 && scaleAppImages != 0) {
             try {
                 return IconUtils.resizeImage(
                         context,
@@ -346,7 +346,7 @@ class Action {
             } catch (Exception unused2) {
             }
         }
-        if (this.mType == 27 && scaleAppImages > 0) {
+        if (this.mType == 27 && scaleAppImages != 0) {
             PackageManager packageManager = context.getPackageManager();
             try {
                 String value = this.mString;

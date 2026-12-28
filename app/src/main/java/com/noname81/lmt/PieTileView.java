@@ -43,6 +43,11 @@ public class PieTileView extends View implements ColorPreview {
     private final float mShiftPx;
     private final float mGapDegrees;
     private final float mGapPx;
+    private final boolean mCenterImages;
+    // Set by the image size dialog: a colored sample image instead of the nav icon.
+    private Drawable mSample;
+    private int mSamplePx;
+    private boolean mSampleTinted;
 
     public PieTileView(Context context) {
         this(context, null);
@@ -57,6 +62,7 @@ public class PieTileView extends View implements ColorPreview {
         this.mRingPx = settings.loadPieOuterRadius() * density;
         this.mOutlinePx = settings.loadPieOutlineSize();
         this.mShiftPx = settings.loadPieShiftSize();
+        this.mCenterImages = settings.loadPieCenterImages() != 0;
         float sliceGap = settings.loadPieSliceGap() / 10.0f;
         this.mGapDegrees = sliceGap;
         this.mGapPx = (int) (5.0f * sliceGap);
@@ -64,6 +70,17 @@ public class PieTileView extends View implements ColorPreview {
         Drawable back = IconUtils.getIconForAction(context, new Action(Action.Back), null);
         this.mIcon = back != null ? back.mutate() : null;
         this.mChecker.setShader(ColorPreview.checkerboard(density));
+    }
+
+    /**
+     * Shows {@code sample} at {@code px} pixels, the way the pie shows an app image: tinted with
+     * the icon color, or with its own colors. Pass null to go back to the nav icon.
+     */
+    void setSampleImage(Drawable sample, int px, boolean tinted) {
+        this.mSample = sample != null ? sample.mutate() : null;
+        this.mSamplePx = px;
+        this.mSampleTinted = tinted;
+        invalidate();
     }
 
     /** Editing "selected color" (index 1) shows the slice selected. */
@@ -137,19 +154,29 @@ public class PieTileView extends View implements ColorPreview {
             canvas.drawPath(this.mSlice, this.mStroke);
         }
 
-        // The icon sits two thirds out in the ring, 35 dp like the pie's scaled images.
-        if (this.mIcon != null) {
-            float iconSize = 35 * getResources().getDisplayMetrics().density;
-            float at = (outer - this.mInnerPx) * 2 / 3 + this.mInnerPx;
+        // The icon sits as far out in the ring as the pie puts it, 35 dp like the pie's scaled
+        // images, or the size the image size dialog asks for. Only a centered icon follows the
+        // shifted slice, as in the pie, so the canvas shift is undone otherwise.
+        Drawable shown = this.mSample != null ? this.mSample : this.mIcon;
+        if (shown != null) {
+            float iconSize =
+                    this.mSample != null
+                            ? this.mSamplePx
+                            : 35 * getResources().getDisplayMetrics().density;
+            float at = PieMenu.iconDistance(this.mInnerPx, outer, this.mCenterImages);
             int left = (int) (-at - iconSize / 2);
             int top = (int) (-iconSize / 2);
-            this.mIcon.setBounds(left, top, left + (int) iconSize, top + (int) iconSize);
-            if (icon != 0) {
-                this.mIcon.setColorFilter(icon, PorterDuff.Mode.MULTIPLY);
-            } else {
-                this.mIcon.clearColorFilter();
+            if (!this.mCenterImages && this.mShiftPx > 0) {
+                left += (int) (this.mShiftPx / 2);
+                top += (int) (this.mShiftPx / 2);
             }
-            this.mIcon.draw(canvas);
+            shown.setBounds(left, top, left + (int) iconSize, top + (int) iconSize);
+            if ((this.mSample == null || this.mSampleTinted) && icon != 0) {
+                shown.setColorFilter(icon, PorterDuff.Mode.MULTIPLY);
+            } else {
+                shown.clearColorFilter();
+            }
+            shown.draw(canvas);
         }
         canvas.restore();
     }

@@ -649,6 +649,15 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
         saveInt("PieRotateImages", value, null);
     }
 
+    /** Icons halfway out in their slice instead of upstream's two thirds. */
+    int loadPieCenterImages() {
+        return loadInt("PieCenterImages", 0);
+    }
+
+    void savePieCenterImages(int value) {
+        saveInt("PieCenterImages", value, null);
+    }
+
     int loadPieLongpress() {
         return loadInt("PieLongpress", 500);
     }
@@ -725,6 +734,27 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
 
     void savePieShowScaleUserImages(int value) {
         saveInt("PieUserImageScaling", value, null);
+    }
+
+    /**
+     * The last non-zero app image scale, so switching the setting off and on again brings back the
+     * size and color mode that were chosen (see {@link ImageScale}).
+     */
+    int loadPieShowScaleAppImagesLast() {
+        return loadInt("PieShowAppImagesLast", ImageScale.FIRST_ON);
+    }
+
+    void savePieShowScaleAppImagesLast(int value) {
+        saveInt("PieShowAppImagesLast", value, null);
+    }
+
+    /** The last non-zero user image scale; see {@link #loadPieShowScaleAppImagesLast}. */
+    int loadPieShowScaleUserImagesLast() {
+        return loadInt("PieUserImageScalingLast", ImageScale.FIRST_ON);
+    }
+
+    void savePieShowScaleUserImagesLast(int value) {
+        saveInt("PieUserImageScalingLast", value, null);
     }
 
     /** Whether the app picker lists system packages; off by default. */

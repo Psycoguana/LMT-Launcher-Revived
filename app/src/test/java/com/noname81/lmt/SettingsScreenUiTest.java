@@ -108,10 +108,13 @@ public class SettingsScreenUiTest {
         {"Pie behavior / Vibration Time", "PieVibration"},
         {"Pie behavior / Multi command", "PieMultiCommand"},
         {"Pie behavior / Expand trigger area", "PieExpandTriggerArea"},
+        {"Pie icons / Center images", "PieCenterImages"},
         {"Pie icons / Rotate images", "PieRotateImages"},
         {"Pie icons / Set nav button style", "NavButtonStyle"},
-        {"Pie icons / Show and scale app images", "PieShowAppImages"},
-        {"Pie icons / Show and scale user images", "PieUserImageScaling"},
+        // The options dialog also remembers the choice for the switch (see ImageScaleUiTest).
+        {"Pie icons / Show and scale app images", "PieShowAppImages PieShowAppImagesLast"},
+        // Off by default: the text does nothing until its switch is on (see ImageScaleUiTest).
+        {"Pie icons / Show and scale user images", ""},
         // Picks the folder with the system file picker (ROADMAP 1.13).
         {
             "Pie icons / Set user image search path",
