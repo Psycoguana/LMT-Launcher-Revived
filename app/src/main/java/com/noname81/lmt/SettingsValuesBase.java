@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Vector;
 
 /**
@@ -175,8 +176,30 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
     void saveFolderSymbol(int slot, String symbol) {
         Action folder = getPieAction(slot);
         folder.setSymbol(symbol);
+        folder.setIcon(null);
         saveString("PieItem" + slot + " Icon", Action.encodeIcon(folder), null);
         restartServiceIfRequired();
+    }
+
+    /**
+     * An image as a folder's icon, from an icon pack. The image itself is saved, so it outlives the
+     * pack and goes into backups.
+     */
+    void saveFolderIcon(int slot, android.graphics.drawable.Drawable icon) {
+        Action folder = getPieAction(slot);
+        folder.setSymbol(null);
+        folder.setIcon(icon);
+        saveString("PieItem" + slot + " Icon", Action.encodeIcon(folder), null);
+        restartServiceIfRequired();
+    }
+
+    /** The package of the icon pack app icons come from; empty for the apps' own icons. */
+    String loadIconPack() {
+        return loadString("IconPack", "");
+    }
+
+    void saveIconPack(String packageName) {
+        saveString("IconPack", packageName, null);
     }
 
     void setCurrentFolderItem(int slot, int item) {
@@ -192,9 +215,63 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
         return this.mCurrentPie;
     }
 
-    /** Forgets loaded folder items, after a backup import rewrote them. */
-    void reloadFolders() {
+    /**
+     * Moves a folder item from one position to another, shifting the ones in between. The saved
+     * fields are copied as they are, so icons aren't decoded and compressed again. No service
+     * restart: the pie reads a folder's items each time it opens.
+     */
+    void moveFolderItem(int slot, int from, int to) {
+        if (from == to) {
+            return;
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int item = 0; item < FOLDER_ITEMS; item++) {
+            order.add(item);
+        }
+        order.add(to, order.remove(from));
+
+        // Read everything before writing: without SharedPreferences, saves take effect at once.
+        Action[] actions = new Action[FOLDER_ITEMS];
+        int[] types = new int[FOLDER_ITEMS];
+        String[] strings = new String[FOLDER_ITEMS];
+        String[] icons = new String[FOLDER_ITEMS];
+        for (int item = 0; item < FOLDER_ITEMS; item++) {
+            String prefix = folderPrefix(slot, order.get(item));
+            actions[item] = getFolderAction(slot, order.get(item));
+            types[item] = loadInt(prefix + " Type", Action.None);
+            strings[item] = loadString(prefix + " String", "");
+            icons[item] = loadString(prefix + " Icon", "");
+        }
+        SharedPreferences.Editor editor = createAndReturnSharedPreferencesEditor();
+        for (int item = Math.min(from, to); item <= Math.max(from, to); item++) {
+            String prefix = folderPrefix(slot, item);
+            saveInt(prefix + " Type", types[item], editor);
+            saveString(prefix + " String", strings[item], editor);
+            saveString(prefix + " Icon", icons[item], editor);
+            this.mFolderActions.put(slot * FOLDER_ITEMS + item, actions[item]);
+        }
+        if (editor != null) {
+            editor.apply();
+        }
+    }
+
+    /**
+     * Loads everything this class keeps in memory again, after a backup import rewrote the saved
+     * settings. Without it the pie kept its old slots until LMT's process restarted.
+     */
+    void reloadAfterImport() {
         this.mFolderActions.clear();
+        this.mGestureActions = new Vector<>();
+        this.mPieActions = new Vector<>();
+        this.mIsaActions = new Vector<>();
+        loadActions();
+        this.mBlacklist.clear();
+        loadBlacklist();
+        this.mBlacklistPie.clear();
+        loadBlacklistPie();
+        this.mSingleSwipesAArea = loadSingleSwipesAArea();
+        this.mTouchscreenScreenFactorX = loadTouchscreenScreenFactorX();
+        this.mTouchscreenScreenFactorY = loadTouchscreenScreenFactorY();
     }
 
     Action getCurrentAction() {

@@ -33,7 +33,7 @@ import java.util.zip.ZipOutputStream;
 class SettingsBackup {
     private static final String SETTINGS_ENTRY = "settings.json";
     private static final String ICON_ENTRY_PREFIX = "icons/";
-    private static final int PIE_SLOTS = 38;
+    static final int PIE_SLOTS = 38;
     private static final int ISA_SLOTS = 12;
 
     /** {key, default} pairs, copied verbatim from SettingsValuesBase's load*() methods. */
@@ -103,6 +103,7 @@ class SettingsBackup {
         {"PiePointerColorString", "0"},
         {"ResourceSearchPath", ""},
         {"PieDialOrder", ""},
+        {"IconPack", ""},
     };
 
     private SettingsBackup() {}

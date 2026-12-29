@@ -55,7 +55,11 @@ testable Java project, then fixed, modernized and extended. It runs on current A
 ### 🚀 New features
 
 - 📁 **Pie folders**: a slice can hold up to 8 actions that open in a ring around it, on hover
-  or after a long press. Folders have a name and any of ~2,200 Material icons.
+  or after a long press. Folders have a name and any of ~2,200 Material icons, and their
+  actions can be dragged into any order.
+- 🎭 **Icon packs**: app icons on the pie can come from an installed icon pack (Settings → Icon
+  pack), chosen from a list that previews your apps in each one. A folder can use any icon of a
+  pack.
 - ☀️ **Brightness and volume dials**: rings around the pie that set the screen brightness and
   the media volume. Settings → Pie extensions → Dials turns each one on, previews them and lets
   you drag them into the order you want, closest to the pie first. Brightness can also be a

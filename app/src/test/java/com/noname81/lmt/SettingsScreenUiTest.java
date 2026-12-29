@@ -111,6 +111,8 @@ public class SettingsScreenUiTest {
         {"Pie icons / Center images", "PieCenterImages"},
         {"Pie icons / Rotate images", "PieRotateImages"},
         {"Pie icons / Set nav button style", "NavButtonStyle"},
+        // Only says so when no icon pack is installed; IconPackTest covers the choice.
+        {"Pie icons / Icon pack", ""},
         // The options dialog also remembers the choice for the switch (see ImageScaleUiTest).
         {"Pie icons / Show and scale app images", "PieShowAppImages PieShowAppImagesLast"},
         // Off by default: the text does nothing until its switch is on (see ImageScaleUiTest).

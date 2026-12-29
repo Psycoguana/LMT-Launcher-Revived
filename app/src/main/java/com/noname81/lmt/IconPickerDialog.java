@@ -93,7 +93,9 @@ final class IconPickerDialog {
 
     private IconPickerDialog() {}
 
-    static AlertDialog show(Context context, String current, OnPicked onPicked) {
+    /** {@code onIconPacks} runs when the user wants an icon pack's icon instead. */
+    static AlertDialog show(
+            Context context, String current, OnPicked onPicked, Runnable onIconPacks) {
         float density = context.getResources().getDisplayMetrics().density;
         int pad = Math.round(16 * density);
 
@@ -157,12 +159,24 @@ final class IconPickerDialog {
                         .setView(root)
                         .setNeutralButton("Default", (d, which) -> onPicked.picked(null))
                         .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton("Icon packs\u2026", (d, which) -> onIconPacks.run())
                         .show();
         int selected = adapter.indexOf(current);
         if (selected > 0) {
             grid.scrollToPosition(selected);
         }
         return dialog[0];
+    }
+
+    /** Whether an icon's name has every word typed, in any order. */
+    static boolean matches(String name, String query) {
+        String lowerName = name.toLowerCase(Locale.ROOT);
+        for (String word : query.trim().toLowerCase(Locale.ROOT).split("[\\s_]+")) {
+            if (!lowerName.contains(word)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static final class Adapter extends RecyclerView.Adapter<Adapter.Cell> {
@@ -182,7 +196,6 @@ final class IconPickerDialog {
 
         /** Keeps the icons whose name has every word typed, in any order. */
         void filter(String query) {
-            String[] words = query.trim().toLowerCase(Locale.ROOT).split("[\\s_]+");
             this.mShown.clear();
             if (query.trim().isEmpty()) {
                 for (String name : SUGGESTED) {
@@ -199,14 +212,7 @@ final class IconPickerDialog {
                 return;
             }
             for (String name : this.mAll) {
-                boolean matches = true;
-                for (String word : words) {
-                    if (!word.isEmpty() && !name.contains(word)) {
-                        matches = false;
-                        break;
-                    }
-                }
-                if (matches) {
+                if (matches(name, query)) {
                     this.mShown.add(name);
                 }
             }

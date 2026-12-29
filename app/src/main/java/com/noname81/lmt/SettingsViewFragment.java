@@ -10,6 +10,8 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -30,6 +32,8 @@ import com.google.android.material.slider.Slider;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * The main settings tab.
@@ -763,6 +767,8 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                     this.mSettings.restartServiceIfRequired();
                 });
 
+        addAction(category, "Icon pack", iconPackSummary(), this::chooseIconPack);
+
         // The switch turns it off and on; the row opens the color mode and size (ImageScale).
         addImageScale(
                 category,
@@ -1048,6 +1054,54 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
         }
     }
 
+    private String iconPackSummary() {
+        String chosen = this.mSettings.loadIconPack();
+        String name = IconPack.installed(requireContext()).get(chosen);
+        return withCurrent(
+                "Show app icons from an installed icon pack",
+                chosen.isEmpty() ? "none" : name != null ? name : "not installed");
+    }
+
+    private boolean chooseIconPack(Preference preference) {
+        Map<String, String> packs = IconPack.installed(requireContext());
+        String chosen = this.mSettings.loadIconPack();
+        if (packs.isEmpty() && chosen.isEmpty()) {
+            Toast.makeText(requireActivity(), "No icon pack installed", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        Map<String, String> choices = new LinkedHashMap<>();
+        choices.put("", "None");
+        choices.putAll(packs);
+        IconPackDialog.choosePack(
+                requireActivity(),
+                choices,
+                chosen,
+                picked -> {
+                    useIconPack(picked);
+                    preference.setSummary(iconPackSummary());
+                });
+        return true;
+    }
+
+    /** Loads the pack off the main thread before the pie restarts with its icons. */
+    private void useIconPack(String packageName) {
+        SettingsValues settings = this.mSettings;
+        settings.saveIconPack(packageName);
+        if (packageName.isEmpty()) {
+            settings.restartServiceIfRequired();
+            return;
+        }
+        Context context = requireContext().getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(
+                        () -> {
+                            IconPack.activate(context, packageName);
+                            main.post(settings::restartServiceIfRequired);
+                        },
+                        "LMT icon pack")
+                .start();
+    }
+
     private String imageFolderSummary() {
         String folder = this.mSettings.loadResourceSearchPath();
         return IconFolder.isPicked(folder)
@@ -1081,7 +1135,7 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 SettingsBackup.importZip(
                         this.mSettings, IconFolder.of(requireActivity()), srcStream);
         if (restored) {
-            this.mSettings.reloadFolders();
+            this.mSettings.reloadAfterImport();
             this.mSettings.restartServiceIfRequired();
             Toast.makeText(requireActivity(), "Settings imported", Toast.LENGTH_SHORT).show();
         } else {

@@ -196,6 +196,7 @@ All app code is in `app/src/main/java/com/noname81/lmt/`.
 | Gesture feedback (vibration, image) | `Toaster` |
 | Boot autostart, quick settings tile | `StartupReceiver`, `QuickSettingsTileService` |
 | Icons: loading, user image folder, Material Icons | `IconUtils`, `IconLoader`, `IconFolder`, `MaterialIcons` |
+| Icon packs: app icons, the pack list with previews, picking a folder's icon | `IconPack`, `IconPackDialog` |
 | Sectioned lists | `SectionedRows` (`SeparatedListAdapter` is the older one) |
 
 ## Recipes
