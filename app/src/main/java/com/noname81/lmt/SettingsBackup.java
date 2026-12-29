@@ -66,6 +66,7 @@ class SettingsBackup {
         {"PieSliceGap", "0"},
         {"PieStartGap", "0"},
         {"PieRotateImages", "1"},
+        {"PieCenterImages", "0"},
         {"PieLongpress", "500"},
         {"PieAnimation", "80"},
         {"PieVibrate", "1"},
@@ -75,6 +76,8 @@ class SettingsBackup {
         {"PieShowStatusInfos", "0"},
         {"PieShowAppImages", "1"},
         {"PieUserImageScaling", "0"},
+        {"PieShowAppImagesLast", "1"},
+        {"PieUserImageScalingLast", "1"},
         {"ShowSystemApps", "0"},
         {"NavButtonStyle", "0"},
         {"PieExpandTriggerArea", "1"},
@@ -89,6 +92,7 @@ class SettingsBackup {
         {"PieBlurLive", "1"},
         {"PieFolderOpen", "0"},
         {"PieBrightnessDial", "0"},
+        {"PieVolumeDial", "0"},
     };
 
     private static final String[][] STRING_DEFAULTS = {
@@ -98,6 +102,7 @@ class SettingsBackup {
         {"PieStatusInfoColorString", "0"},
         {"PiePointerColorString", "0"},
         {"ResourceSearchPath", ""},
+        {"PieDialOrder", ""},
         {"IconPack", ""},
     };
 

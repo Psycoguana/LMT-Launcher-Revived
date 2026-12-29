@@ -62,7 +62,7 @@ class PieMenu extends FrameLayout {
     private int mOutlineGradient;
     private Paint mOutlinePaint;
     private PieView mPiePointer;
-    private PieBrightness mBrightness;
+    private PieDials mDials;
 
     /** Pie folders (ROADMAP 1.17): the open folder's slice, its items and the rings before. */
     private PieItem mFolderParent;
@@ -73,6 +73,7 @@ class PieMenu extends FrameLayout {
     private int mRadius;
     private int mRadiusInc;
     private boolean mRotateImages;
+    private boolean mCenterImages;
     private Paint mSelectedPaint;
     private SettingsValues mSettings;
     private Paint mShiftPaint;
@@ -157,6 +158,7 @@ class PieMenu extends FrameLayout {
         this.mSlop = this.mSettings.loadPieAreaX();
         this.mTouchOffset = (int) resources.getDimension(R.dimen.qc_touch_offset);
         this.mRotateImages = this.mSettings.loadPieRotateImages() == 1;
+        this.mCenterImages = this.mSettings.loadPieCenterImages() != 0;
         this.mExpandTriggerArea = this.mSettings.loadPieExpandTriggerArea() == 1;
         this.mOpen = false;
         setWillNotDraw(false);
@@ -375,7 +377,7 @@ class PieMenu extends FrameLayout {
             }
         }
         this.mPiePointer = new PiePointer(this, context, this.mPointerColor);
-        this.mBrightness = new PieBrightness(this, context, this.mPointerColor);
+        this.mDials = new PieDials(this, context);
         if (this.mSettings.loadPieShowStatusInfos() > 0) {
             this.mStatusInfo =
                     new PieStatusInfo(
@@ -424,6 +426,7 @@ class PieMenu extends FrameLayout {
         closeFolder();
         this.mFolderParent = parent;
         this.mFolderBaseLevels = this.mLevels;
+        this.mDials.setResting(false);
         int level = this.mLevels + 1;
         this.mLevels = level;
         float startGap = this.mSettings.loadPieStartGap() / 100.0f;
@@ -448,7 +451,7 @@ class PieMenu extends FrameLayout {
         List<Path> blurSlices = new ArrayList<>();
         List<RectF> blurBoxes = new ArrayList<>();
         for (PieItem item : items) {
-            placeIcon(item.getView(), start + sweep / 2.0f, inner, outer);
+            placeIcon(item.getView(), start, sweep, inner, outer);
             item.setGeometry(start, sweep, inner, outer, path);
             RectF box = new RectF();
             blurSlices.add(sectorPath(start, sweep, inner, blurEdge, box));
@@ -526,29 +529,63 @@ class PieMenu extends FrameLayout {
         this.mFolderItems.clear();
         this.mLevels = this.mFolderBaseLevels;
         this.mFolderParent = null;
+        this.mDials.setResting(true);
         this.mBlur.hideFolder(blurRadius(this.mLevels));
         invalidate();
     }
 
-    /** Centres an item's icon two thirds out in its slice, the way layoutPie does. */
-    private void placeIcon(View view, float angle, int inner, int outer) {
+    /**
+     * How far from the pie's center an icon's middle goes, in a slice from {@code inner} to {@code
+     * outer}: halfway when centered, else two thirds out.
+     */
+    static int iconDistance(int inner, int outer, boolean centered) {
+        return (int) iconDistance((float) inner, (float) outer, centered);
+    }
+
+    /** {@link #iconDistance(int, int, boolean)} before rounding down, for the preview. */
+    static float iconDistance(float inner, float outer, boolean centered) {
+        return inner + (centered ? (outer - inner) / 2 : ((outer - inner) * 2) / 3);
+    }
+
+    /**
+     * How far on screen drawPath's shift moves the slice starting at {@code startAngle}: half the
+     * shift size up and left in the slice's unrotated frame, then rotated with the slice and, on
+     * the left edge, mirrored.
+     */
+    static PointF sliceShift(float startAngle, float shiftSize, boolean onTheLeft) {
+        float half = shiftSize / 2.0f;
+        float sin = (float) Math.sin(startAngle);
+        float cos = (float) Math.cos(startAngle);
+        float x = -half * (cos + sin);
+        float y = half * (sin - cos);
+        return new PointF(onTheLeft ? -x : x, y);
+    }
+
+    /** Places an item's icon on its slice's middle angle, the way layoutPie does. */
+    private void placeIcon(View view, float start, float sweep, int inner, int outer) {
         if (view == null) {
             return;
         }
         view.measure(view.getLayoutParams().width, view.getLayoutParams().height);
         int width = view.getMeasuredWidth();
         int height = view.getMeasuredHeight();
-        double distance = (((outer - inner) * 2) / 3) + inner;
+        double distance = iconDistance(inner, outer, this.mCenterImages);
+        float angle = start + sweep / 2.0f;
         int offset = (int) (distance * Math.sin(angle));
         int top = (this.mCenter.y - ((int) (distance * Math.cos(angle)))) - (height / 2);
         int x = onTheLeft() ? this.mCenter.x + offset : this.mCenter.x - offset;
         int left = x - width / 2;
+        if (this.mCenterImages) {
+            PointF shift = sliceShift(start, this.mShiftPaint.getStrokeWidth(), onTheLeft());
+            left += Math.round(shift.x);
+            top += Math.round(shift.y);
+        }
         view.layout(left, top, left + width, top + height);
     }
 
     /** The Brightness slice is hovered (ROADMAP 1.17). */
     void armBrightness(PieItem slice) {
-        this.mBrightness.arm(slice);
+        this.mDials.armBrightness(slice);
     }
 
     public void clearItems() {
@@ -585,7 +622,7 @@ class PieMenu extends FrameLayout {
 
     public void show(boolean show, boolean animate) {
         closeFolder();
-        this.mBrightness.layout(
+        this.mDials.layout(
                 show,
                 this.mCenter,
                 this.mRadius,
@@ -802,7 +839,7 @@ class PieMenu extends FrameLayout {
                         view.measure(view.getLayoutParams().width, view.getLayoutParams().height);
                         int measuredWidth = view.getMeasuredWidth();
                         int measuredHeight = view.getMeasuredHeight();
-                        double d2 = (((outerRadius - innerRadius) * 2) / 3) + innerRadius;
+                        double d2 = iconDistance(innerRadius, outerRadius, this.mCenterImages);
                         double d3 = angle;
                         double dSin = Math.sin(d3);
                         int iconOffset = (int) (d2 * dSin);
@@ -817,6 +854,15 @@ class PieMenu extends FrameLayout {
                             halfWidth = measuredWidth / 2;
                         }
                         int iconLeft = iconX - halfWidth;
+                        if (this.mCenterImages) {
+                            PointF shift =
+                                    sliceShift(
+                                            angle - halfSweep,
+                                            this.mShiftPaint.getStrokeWidth(),
+                                            onTheLeft());
+                            iconLeft += Math.round(shift.x);
+                            iconTop += Math.round(shift.y);
+                        }
                         view.layout(
                                 iconLeft,
                                 iconTop,
@@ -881,7 +927,7 @@ class PieMenu extends FrameLayout {
                     drawItem(canvas, pieItem);
                 }
             }
-            this.mBrightness.drawForeground(canvas);
+            this.mDials.drawForeground(canvas);
             PieView pieView4 = this.mPiePointer;
             if ((pieView4 != null ? pieView4.drawForeground(canvas) : false)
                     || (pieView = this.mStatusInfo) == null) {
@@ -993,9 +1039,9 @@ class PieMenu extends FrameLayout {
             if (this.mOpen) {
                 PointF polar = getPolar(rawX, rawY);
                 PieView pieView3 = this.mPiePointer;
-                // A brightness drag ends here: the value is already set, fire no slice.
+                // A dial drag ends here: the value is already set, fire no slice.
                 boolean dialing =
-                        this.mBrightness.onTouchEvent(
+                        this.mDials.onTouchEvent(
                                 actionMasked,
                                 rawX,
                                 rawY,
@@ -1036,14 +1082,15 @@ class PieMenu extends FrameLayout {
         } else if (actionMasked == MotionEvent.ACTION_MOVE && this.mOpen) {
             PointF polar2 = getPolar(rawX, rawY);
             PieView pieView4 = this.mPiePointer;
+            boolean dialing =
+                    this.mDials.onTouchEvent(
+                            actionMasked, rawX, rawY, this.mWindow.left, this.mWindow.top, polar2);
+            if (dialing) {
+                // A Brightness slice's dial took over: it's drawn where the folder's ring is.
+                closeFolder();
+            }
             boolean zOnTouchEvent2 =
-                    this.mBrightness.onTouchEvent(
-                                    actionMasked,
-                                    rawX,
-                                    rawY,
-                                    this.mWindow.left,
-                                    this.mWindow.top,
-                                    polar2)
+                    dialing
                             || (pieView4 != null
                                     && pieView4.onTouchEvent(
                                             actionMasked,
@@ -1080,7 +1127,7 @@ class PieMenu extends FrameLayout {
     }
 
     public void onShrink() {
-        this.mBrightness.onShrink();
+        this.mDials.onShrink();
         PieView pieView = this.mPiePointer;
         if (pieView != null) {
             pieView.onShrink();

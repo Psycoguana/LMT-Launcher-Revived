@@ -76,7 +76,7 @@ public class NewActionsTest {
     }
 
     @Test
-    public void theAlwaysThereDialIsASettingThatBackupsCarry() throws Exception {
+    public void theBrightnessDialIsASettingThatBackupsCarry() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
         SettingsValues settings = SettingsValues.getInstance(context);
         assertEquals(0, settings.loadPieBrightnessDial());

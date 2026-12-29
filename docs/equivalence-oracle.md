@@ -38,7 +38,7 @@ show up. Opcode sequences are excluded entirely.
 
 ## Differences accepted as behaviour-free
 
-The run currently reports 22, in six categories:
+The run lists them by category under `KNOWN-BENIGN DIFFERENCES`:
 
 - **same method, different receiver type** — the compiler resolving a call to an
   anonymous subclass rather than its base, or our lambda-to-anonymous-class rewrite
@@ -51,6 +51,7 @@ The run currently reports 22, in six categories:
   behaviour
 - **named local class rewritten as anonymous** — its instance field becomes a capture
 - **lambda body outlined vs inlined**
+- **trivial 0/1 literal placement**
 
 Methods carrying the `synthetic` flag that exist on only one side are skipped:
 javac never puts that flag on human-written code, so this cannot hide a real method

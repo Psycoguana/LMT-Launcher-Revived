@@ -108,12 +108,15 @@ public class SettingsScreenUiTest {
         {"Pie behavior / Vibration Time", "PieVibration"},
         {"Pie behavior / Multi command", "PieMultiCommand"},
         {"Pie behavior / Expand trigger area", "PieExpandTriggerArea"},
+        {"Pie icons / Center images", "PieCenterImages"},
         {"Pie icons / Rotate images", "PieRotateImages"},
         {"Pie icons / Set nav button style", "NavButtonStyle"},
         // Only says so when no icon pack is installed; IconPackTest covers the choice.
         {"Pie icons / Icon pack", ""},
-        {"Pie icons / Show and scale app images", "PieShowAppImages"},
-        {"Pie icons / Show and scale user images", "PieUserImageScaling"},
+        // The options dialog also remembers the choice for the switch (see ImageScaleUiTest).
+        {"Pie icons / Show and scale app images", "PieShowAppImages PieShowAppImagesLast"},
+        // Off by default: the text does nothing until its switch is on (see ImageScaleUiTest).
+        {"Pie icons / Show and scale user images", ""},
         // Picks the folder with the system file picker (ROADMAP 1.13).
         {
             "Pie icons / Set user image search path",
@@ -122,7 +125,7 @@ public class SettingsScreenUiTest {
         {"Pie extensions / Pie pointer edge activation", "PiePointerFromEdges"},
         {"Pie extensions / Pie pointer warp factor", "PiePointerWarpFactorPercent"},
         {"Pie extensions / Pie pointer color", "PiePointerColorString"},
-        {"Pie extensions / Brightness dial", "PieBrightnessDial"},
+        {"Pie extensions / Dials", "activity:DialsActivity"},
         {"Pie extensions / Show status infos", "PieShowStatusInfos"},
         {"Pie extensions / Pie status info colors", "PieStatusInfoColorString"},
         {"Pie extensions / Pie status info font", "PieFont"},

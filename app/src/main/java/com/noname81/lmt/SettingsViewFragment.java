@@ -61,6 +61,7 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     private TouchServiceNative mTouchServiceNative;
     private SwitchPreferenceCompat mActivateLmtPreference;
     private Preference mFeaturesPreference;
+    private Preference mDialsPreference;
     private Preference mImageFolderPreference;
     private Preference mClearGestureBlacklist;
     private Preference mClearPieBlacklist;
@@ -114,6 +115,9 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        if (this.mDialsPreference != null) {
+            this.mDialsPreference.setSummary(dialsSummary());
+        }
         // Apps are added to the blacklists in another screen.
         if (this.mClearGestureBlacklist != null) {
             this.mClearGestureBlacklist.setSummary(
@@ -632,7 +636,8 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 this.mSettings::loadPieBlurRadius,
                 this.mSettings::savePieBlurRadius);
 
-        // Shown everywhere, but only phones with Samsung's live window blur (the Samsung flagship, not the
+        // Shown everywhere, but only phones with Samsung's live window blur (the Samsung flagship,
+        // not the
         // test phone) can turn it on; there it is on by default.
         addSwitch(
                         category,
@@ -739,6 +744,13 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
     private void buildPieIconsSection(PreferenceCategory category) {
         addSwitch(
                 category,
+                "Center images",
+                "Center icons in the middle of their slices, default = disabled",
+                "PieCenterImages",
+                false);
+
+        addSwitch(
+                category,
                 "Rotate images",
                 "Rotate icons based on pie angle",
                 "PieRotateImages",
@@ -758,49 +770,30 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
 
         addAction(category, "Icon pack", iconPackSummary(), this::chooseIconPack);
 
-        // 1 and 2 both scale to 35 dp; 2 and custom sizes are tinted with the pie's icon color.
-        addCodedChoice(
+        // The switch turns it off and on; the row opens the color mode and size (ImageScale).
+        addImageScale(
                 category,
                 "Show and scale app images",
                 "Show app icons on the pie slices, default = enabled, original colors",
-                new String[] {
-                    "Disabled",
-                    "Enabled, original colors",
-                    "Enabled, tinted with the icon color",
-                    "Custom size, tinted…"
-                },
-                new int[] {0, 1, 2},
-                "px",
-                3,
-                256,
-                96,
                 this.mSettings::loadPieShowScaleAppImages,
                 v -> {
                     this.mSettings.savePieShowScaleAppImages(v);
                     this.mSettings.restartServiceIfRequired();
-                });
+                },
+                this.mSettings::loadPieShowScaleAppImagesLast,
+                this.mSettings::savePieShowScaleAppImagesLast);
 
-        // 1 and 2 both scale to 35 dp; 2 and custom sizes are tinted with the pie's icon color.
-        addCodedChoice(
+        addImageScale(
                 category,
                 "Show and scale user images",
                 "Show your own images on the pie slices, default = disabled",
-                new String[] {
-                    "Disabled",
-                    "Enabled, original colors",
-                    "Enabled, tinted with the icon color",
-                    "Custom size, tinted…"
-                },
-                new int[] {0, 1, 2},
-                "px",
-                3,
-                256,
-                96,
                 this.mSettings::loadPieShowScaleUserImages,
                 v -> {
                     this.mSettings.savePieShowScaleUserImages(v);
                     this.mSettings.restartServiceIfRequired();
-                });
+                },
+                this.mSettings::loadPieShowScaleUserImagesLast,
+                this.mSettings::savePieShowScaleUserImagesLast);
 
         // Picked with the system file picker (ROADMAP 1.13): a typed path was never used, and
         // since Android 11 most paths outside the app folder can't be written anyway.
@@ -875,20 +868,14 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                     this.mSettings.restartServiceIfRequired();
                 });
 
-        // ROADMAP 1.17: the dial without spending a slice on it, like the status infos.
-        addSwitch(
+        // ROADMAP 1.17: dials without spending a slice on them, like the status infos.
+        this.mDialsPreference =
+                addAction(
                         category,
-                        "Brightness dial",
-                        "A dial just outside the pie sets the brightness: hold on it for a moment,"
-                                + " then slide along it. Needs Modify system settings",
-                        "PieBrightnessDial",
-                        false)
-                .setOnPreferenceChangeListener(
-                        (preference, value) -> {
-                            if (Boolean.TRUE.equals(value)) {
-                                PermissionChecker.checkAndRequestWriteSettingsPermission(
-                                        requireActivity());
-                            }
+                        getString(R.string.dials_title),
+                        dialsSummary(),
+                        preference -> {
+                            startActivity(new Intent(requireActivity(), DialsActivity.class));
                             return true;
                         });
 
@@ -1271,6 +1258,22 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                         : apps == 1 ? "1 app excluded" : apps + " apps excluded");
     }
 
+    /** The Dials row: which dials are on, closest to the pie first. */
+    private String dialsSummary() {
+        java.util.List<String> on = new java.util.ArrayList<>();
+        for (String name : this.mSettings.loadPieDialOrder()) {
+            if (this.mSettings.isPieDialOn(name)) {
+                on.add(SettingsValuesBase.DIAL_VOLUME.equals(name) ? "Volume" : "Brightness");
+            }
+        }
+        if (on.isEmpty()) {
+            return "Brightness and volume around the pie: off";
+        }
+        // "Brightness, then volume": the order, closest first.
+        String list = android.text.TextUtils.join(", then ", on);
+        return list.charAt(0) + list.substring(1).toLowerCase(java.util.Locale.US);
+    }
+
     private Preference addAction(
             PreferenceCategory category,
             String title,
@@ -1476,6 +1479,58 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
                 .getDefaultDisplay()
                 .getRealMetrics(metrics);
         return (Math.max(metrics.widthPixels, metrics.heightPixels) + 9) / 10 * 10;
+    }
+
+    /**
+     * A row whose switch turns the images off (stored 0) and on again, bringing back the last value
+     * chosen, and whose text opens {@link ImageScaleDialog} while it is on.
+     */
+    private void addImageScale(
+            PreferenceCategory category,
+            String title,
+            String caption,
+            IntGetter current,
+            IntCallback save,
+            IntGetter last,
+            IntCallback saveLast) {
+        float density = getResources().getDisplayMetrics().density;
+        SplitSwitchPreference row = new SplitSwitchPreference(requireContext());
+        row.setTitle(title);
+        Runnable refresh =
+                () -> {
+                    int value = current.get();
+                    row.setSummary(withCurrent(caption, ImageScale.summary(value, density)));
+                    row.setChecked(ImageScale.isOn(value));
+                };
+        refresh.run();
+        row.setOnSwitchListener(
+                on -> {
+                    int value = current.get();
+                    if (on) {
+                        int back = last.get();
+                        save.run(ImageScale.isOn(back) ? back : ImageScale.FIRST_ON);
+                    } else {
+                        if (ImageScale.isOn(value)) {
+                            saveLast.run(value);
+                        }
+                        save.run(0);
+                    }
+                    refresh.run();
+                });
+        row.setOnPreferenceClickListener(
+                preference -> {
+                    ImageScaleDialog.show(
+                            requireActivity(),
+                            title,
+                            current.get(),
+                            v -> {
+                                save.run(v);
+                                saveLast.run(v);
+                                refresh.run();
+                            });
+                    return true;
+                });
+        category.addPreference(row);
     }
 
     /**

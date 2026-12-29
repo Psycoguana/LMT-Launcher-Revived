@@ -62,10 +62,18 @@ class IconUtils {
         }
     }
 
+    /**
+     * Scales {@code drawable} by a stored image scale (see {@link ImageScale}): 0 leaves it alone,
+     * 1 and 2 scale to 35 dp, 3 and up to that many px, and a negative value to that many px with
+     * the original colors. Only 1 and the negative values carry the "original colors" mark that
+     * {@link PieItem#setColor} reads to skip the icon color.
+     */
     static Drawable resizeImage(Context context, Drawable drawable, int scaleMode) {
         Resources resources = context.getResources();
-        boolean scaleToFit = scaleMode == 1;
-        if (scaleMode > 0 && scaleMode <= 2) {
+        boolean scaleToFit = scaleMode == 1 || scaleMode < 0;
+        if (scaleMode < 0) {
+            scaleMode = -scaleMode;
+        } else if (scaleMode > 0 && scaleMode <= 2) {
             scaleMode =
                     (int)
                             TypedValue.applyDimension(

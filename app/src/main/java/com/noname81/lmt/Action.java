@@ -338,14 +338,14 @@ class Action {
             boolean folder = this.mType == Folder && scaleAppImages == 0;
             return IconUtils.resizeImage(context, drawable, folder ? 1 : scaleAppImages);
         }
-        if (this.mType == 2 && scaleAppImages > 0) {
+        if (this.mType == 2 && scaleAppImages != 0) {
             try {
                 return IconUtils.resizeImage(
                         context, IconPack.appIcon(context, this.mString, null), scaleAppImages);
             } catch (Exception unused2) {
             }
         }
-        if (this.mType == 27 && scaleAppImages > 0) {
+        if (this.mType == 27 && scaleAppImages != 0) {
             try {
                 String value = this.mString;
                 int slash = value.lastIndexOf(47);

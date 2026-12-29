@@ -726,6 +726,15 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
         saveInt("PieRotateImages", value, null);
     }
 
+    /** Icons halfway out in their slice instead of upstream's two thirds. */
+    int loadPieCenterImages() {
+        return loadInt("PieCenterImages", 0);
+    }
+
+    void savePieCenterImages(int value) {
+        saveInt("PieCenterImages", value, null);
+    }
+
     int loadPieLongpress() {
         return loadInt("PieLongpress", 500);
     }
@@ -802,6 +811,27 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
 
     void savePieShowScaleUserImages(int value) {
         saveInt("PieUserImageScaling", value, null);
+    }
+
+    /**
+     * The last non-zero app image scale, so switching the setting off and on again brings back the
+     * size and color mode that were chosen (see {@link ImageScale}).
+     */
+    int loadPieShowScaleAppImagesLast() {
+        return loadInt("PieShowAppImagesLast", ImageScale.FIRST_ON);
+    }
+
+    void savePieShowScaleAppImagesLast(int value) {
+        saveInt("PieShowAppImagesLast", value, null);
+    }
+
+    /** The last non-zero user image scale; see {@link #loadPieShowScaleAppImagesLast}. */
+    int loadPieShowScaleUserImagesLast() {
+        return loadInt("PieUserImageScalingLast", ImageScale.FIRST_ON);
+    }
+
+    void savePieShowScaleUserImagesLast(int value) {
+        saveInt("PieUserImageScalingLast", value, null);
     }
 
     /** Whether the app picker lists system packages; off by default. */
@@ -915,6 +945,50 @@ class SettingsValuesBase extends SettingsSharedPrefsWrapper {
 
     void savePieBrightnessDial(int value) {
         saveInt("PieBrightnessDial", value, null);
+    }
+
+    /** The volume dial always around the pie, like the brightness dial: 0 off. */
+    int loadPieVolumeDial() {
+        return loadInt("PieVolumeDial", 0);
+    }
+
+    void savePieVolumeDial(int value) {
+        saveInt("PieVolumeDial", value, null);
+    }
+
+    static final String DIAL_BRIGHTNESS = "brightness";
+    static final String DIAL_VOLUME = "volume";
+    static final String[] DIALS = {DIAL_BRIGHTNESS, DIAL_VOLUME};
+
+    /**
+     * The dials' order, closest to the pie first (Settings → Dials): every dial once, whatever the
+     * stored string holds. Unknown names are dropped and missing dials added at the end.
+     */
+    java.util.List<String> loadPieDialOrder() {
+        java.util.List<String> order = new java.util.ArrayList<>();
+        for (String name : loadString("PieDialOrder", "").split(",")) {
+            name = name.trim();
+            if (java.util.Arrays.asList(DIALS).contains(name) && !order.contains(name)) {
+                order.add(name);
+            }
+        }
+        for (String name : DIALS) {
+            if (!order.contains(name)) {
+                order.add(name);
+            }
+        }
+        return order;
+    }
+
+    void savePieDialOrder(java.util.List<String> order) {
+        saveString("PieDialOrder", android.text.TextUtils.join(",", order), null);
+    }
+
+    /** Whether a dial from {@link #DIALS} is on. */
+    boolean isPieDialOn(String name) {
+        return DIAL_VOLUME.equals(name)
+                ? loadPieVolumeDial() != 0
+                : DIAL_BRIGHTNESS.equals(name) && loadPieBrightnessDial() != 0;
     }
 
     /**
