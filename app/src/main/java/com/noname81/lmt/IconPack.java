@@ -51,7 +51,7 @@ final class IconPack {
     private static final String APEX_CATEGORY = "com.anddoes.launcher.THEME";
 
     /** The pack in use, kept loaded: a big pack's appfilter has tens of thousands of entries. */
-    private static IconPack sActive;
+    private static volatile IconPack sActive;
 
     private final Resources mResources;
     private final String mPackageName;
@@ -102,12 +102,20 @@ final class IconPack {
      */
     static Drawable appIcon(Context context, String packageName, String className)
             throws PackageManager.NameNotFoundException {
-        PackageManager pm = context.getPackageManager();
         String chosen = SettingsValues.getInstance(context).loadIconPack();
         IconPack pack = chosen.isEmpty() ? null : activate(context, chosen);
-        if (pack == null) {
-            return pm.getApplicationIcon(packageName);
-        }
+        return pack == null
+                ? context.getPackageManager().getApplicationIcon(packageName)
+                : pack.iconFor(context, packageName, className);
+    }
+
+    /** An installed app's icon in this pack's style. */
+    Drawable iconFor(Context context, String packageName, String className)
+            throws PackageManager.NameNotFoundException {
+        PackageManager pm = context.getPackageManager();
+        // Throws unless the app is installed, as without a pack. The action picker's "App" row has
+        // an empty name, whose launch intent is some other app's; it must keep LMT's own icon.
+        pm.getApplicationInfo(packageName, 0);
         ComponentName component = null;
         if (className != null) {
             component = new ComponentName(packageName, className);
@@ -117,10 +125,10 @@ final class IconPack {
                 component = launch.getComponent();
             }
         }
-        Drawable icon = pack.drawable(pack.nameFor(packageName, component));
+        Drawable icon = drawable(nameFor(packageName, component));
         return icon != null
                 ? icon
-                : pack.dress(context, packageName, pm.getApplicationIcon(packageName));
+                : dress(context, packageName, pm.getApplicationIcon(packageName));
     }
 
     /** Loads a pack and keeps it, for the pie; null if not installed. Slow the first time. */
@@ -130,8 +138,11 @@ final class IconPack {
         return pack;
     }
 
-    /** A pack to browse; doesn't push the one in use out of memory. */
-    static synchronized IconPack open(Context context, String packageName) {
+    /**
+     * A pack to browse; doesn't push the one in use out of memory. Not synchronized, so the pie
+     * never waits for a pack that is only being previewed.
+     */
+    static IconPack open(Context context, String packageName) {
         return load(context, packageName);
     }
 
@@ -139,10 +150,11 @@ final class IconPack {
         PackageManager pm = context.getPackageManager();
         try {
             long updated = pm.getPackageInfo(packageName, 0).lastUpdateTime;
-            if (sActive != null
-                    && sActive.mPackageName.equals(packageName)
-                    && sActive.mUpdated == updated) {
-                return sActive;
+            IconPack active = sActive;
+            if (active != null
+                    && active.mPackageName.equals(packageName)
+                    && active.mUpdated == updated) {
+                return active;
             }
             IconPack pack =
                     new IconPack(pm.getResourcesForApplication(packageName), packageName, updated);

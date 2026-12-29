@@ -1,20 +1,28 @@
 package com.noname81.lmt;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.Xml;
+import android.view.View;
+import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.test.core.app.ApplicationProvider;
 
 import org.json.JSONObject;
@@ -27,6 +35,11 @@ import org.robolectric.annotation.Config;
 import org.xmlpull.v1.XmlPullParser;
 
 import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /** Icon packs: which icon an app gets, and a pack's icon on a folder. */
 @RunWith(RobolectricTestRunner.class)
@@ -77,6 +90,64 @@ public class IconPackTest {
         String packageName = context.getPackageName();
         shadowOf(context.getPackageManager()).setApplicationIcon(packageName, own);
         assertSame(own, IconPack.appIcon(context, packageName, null));
+    }
+
+    @Test
+    public void anAppThatIsNotInstalledGetsNoPackIcon() {
+        // The action picker's "App" row asks for the empty name and must fall back to LMT's icon.
+        IconPack pack = new IconPack(context.getResources(), context.getPackageName(), 0);
+        for (String app : new String[] {"", "not.installed"}) {
+            assertThrows(
+                    PackageManager.NameNotFoundException.class,
+                    () -> pack.iconFor(context, app, null));
+        }
+    }
+
+    @Test
+    public void packsArePreviewedWithThePiesAppsFirst() {
+        SettingsValues settings = SettingsValues.getInstance(context);
+        for (int i = 0; i < 8; i++) {
+            installLauncherApp("app" + i + ".x");
+        }
+        settings.setCurrentPie(3);
+        settings.setCurrentAction(null, new Action(Action.Activity, "app6.x/app6.x.Other"));
+        settings.setCurrentPie(5);
+        settings.setCurrentAction(null, new Action(Action.App, "app4.x"));
+        settings.setCurrentPie(6);
+        settings.setCurrentAction(null, new Action(Action.App, "gone.x"));
+        List<String> apps = IconPackDialog.previewApps(context);
+        assertEquals(IconPackDialog.PREVIEW_APPS, apps.size());
+        assertEquals(Arrays.asList("app6.x", "app4.x"), apps.subList(0, 2));
+        assertFalse(apps.contains("gone.x"));
+    }
+
+    @Test
+    public void tappingAPackPicksItAndClosesTheList() {
+        Map<String, String> packs = new LinkedHashMap<>();
+        packs.put("", "None");
+        packs.put("some.pack", "Some pack");
+        List<String> picked = new ArrayList<>();
+        AlertDialog dialog =
+                IconPackDialog.choosePack(UiTestSupport.hostActivity(), packs, "", picked::add);
+        UiTestSupport.idle();
+        assertTrue(UiTestSupport.textsIn(dialog).contains("Some pack"));
+        ArrayList<View> found = new ArrayList<>();
+        dialog.getWindow()
+                .getDecorView()
+                .findViewsWithText(found, "Some pack", View.FIND_VIEWS_WITH_TEXT);
+        TextView name = (TextView) found.get(0);
+        ((View) name.getParent().getParent()).performClick();
+        assertEquals(Arrays.asList("some.pack"), picked);
+        assertFalse(dialog.isShowing());
+    }
+
+    private void installLauncherApp(String packageName) {
+        ComponentName main = new ComponentName(packageName, packageName + ".Main");
+        IntentFilter filter = new IntentFilter(Intent.ACTION_MAIN);
+        filter.addCategory(Intent.CATEGORY_LAUNCHER);
+        filter.addCategory(Intent.CATEGORY_DEFAULT);
+        shadowOf(context.getPackageManager()).addActivityIfNotPresent(main);
+        shadowOf(context.getPackageManager()).addIntentFilterForActivity(main, filter);
     }
 
     @Test

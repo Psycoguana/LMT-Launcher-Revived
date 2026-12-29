@@ -1137,7 +1137,23 @@
     },
     {
       "class": "IconPackDialog.smali",
-      "reason": "Icon packs: picks a folder's icon from an installed pack."
+      "reason": "Icon packs: picks a pack from a list previewed with the user's apps, or a folder's icon from a pack."
+    },
+    {
+      "class": "IconPackDialog$OnPackPicked.smali",
+      "reason": "Icon packs: callback with the picked pack."
+    },
+    {
+      "class": "IconPackDialog$PackAdapter.smali",
+      "reason": "Icon packs: the pack list's adapter, which previews each pack with the user's apps."
+    },
+    {
+      "class": "IconPackDialog$PackAdapter$ANON.smali",
+      "reason": "Icon packs: the pack list's icon loads and clicks."
+    },
+    {
+      "class": "IconPackDialog$PackRow.smali",
+      "reason": "Icon packs: pack list row holder."
     },
     {
       "class": "IconPackDialog$OnPicked.smali",

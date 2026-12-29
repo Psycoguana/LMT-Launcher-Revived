@@ -32,8 +32,7 @@ import com.google.android.material.slider.Slider;
 
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -1070,22 +1069,17 @@ public class SettingsViewFragment extends PreferenceFragmentCompat {
             Toast.makeText(requireActivity(), "No icon pack installed", Toast.LENGTH_SHORT).show();
             return true;
         }
-        List<String> packages = new ArrayList<>(packs.keySet());
-        packages.add(0, "");
-        List<String> names = new ArrayList<>(packs.values());
-        names.add(0, "None (the apps' own icons)");
-        new InputDialog(
+        Map<String, String> choices = new LinkedHashMap<>();
+        choices.put("", "None");
+        choices.putAll(packs);
+        IconPackDialog.choosePack(
                 requireActivity(),
-                "Icon pack",
-                names.toArray(new String[0]),
-                String.valueOf(packages.indexOf(chosen))) {
-            @Override
-            public boolean onOkClicked(String value) {
-                useIconPack(packages.get(Integer.parseInt(value)));
-                preference.setSummary(iconPackSummary());
-                return true;
-            }
-        }.show();
+                choices,
+                chosen,
+                picked -> {
+                    useIconPack(picked);
+                    preference.setSummary(iconPackSummary());
+                });
         return true;
     }
 
